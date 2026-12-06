@@ -1,36 +1,35 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ArrowUpRight, Code2, GitBranch, Info } from "lucide-react"
-import { ExternalLink } from "../ExternalLink"
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { AnimatePresence } from "motion/react"
 import type { LightboxImage } from "../ProjectLightbox"
 import { useScrollGallery } from "../../hooks/useScrollGallery"
 import { REDUCED_QUERY } from "../../motion/prefs"
 import { useTilt } from "../../motion/useTilt"
-import { BrowserChrome } from "./BrowserChrome"
+import { ComplementaryProjects } from "./ComplementaryProjects"
 import { ProjectDetailsDialog } from "./ProjectDetailsDialog"
+import { ProjectIndex } from "./ProjectIndex"
 import {
-  complementaryProjects,
-  featuredProjects,
-  projectAnchor,
-  type FeaturedProject,
-} from "./projectsData"
+  AnimatedProvider,
+  ProjectPanel,
+  type Direction,
+  type ResolvedProject,
+} from "./ProjectPresentation"
+import { featuredProjects, projectAnchor } from "./projectsData"
 import { shotsFor } from "./projectShots"
 
-type Resolved = FeaturedProject & { images: string[]; cover?: string }
-
-const resolved: Resolved[] = featuredProjects.map((project) => {
+const resolved: ResolvedProject[] = featuredProjects.map((project) => {
   const images = shotsFor(project.slug, project.image)
   return { ...project, images, cover: images[0] }
 })
 const anchors = resolved.map((p) => projectAnchor(p.slug))
-const pad = (n: number) => String(n).padStart(2, "0")
 
 /**
- * Galeria horizontal só quando há espaço e o visitante aceita movimento.
- * Caso contrário (celular, janela muito baixa, prefers-reduced-motion) os
- * projetos ficam em sequência vertical, sem sticky e sem capturar a rolagem.
+ * Catálogo fixado só quando há espaço e o visitante aceita movimento. Caso
+ * contrário (celular, janela muito baixa, prefers-reduced-motion) os projetos
+ * ficam em sequência vertical, sem sticky, sem rolagem horizontal e sem capturar
+ * a rolagem: todos continuam acessíveis, um abaixo do outro.
  */
 const SCROLL_MODE_QUERY =
-  "(min-width: 768px) and (min-height: 480px) and (prefers-reduced-motion: no-preference)"
+  "(min-width: 768px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)"
 
 function useGalleryMode() {
   const [mode, setMode] = useState<"scroll" | "stacked">(() =>
@@ -47,213 +46,17 @@ function useGalleryMode() {
 }
 
 /**
- * Imagem do projeto. Com deploy vira link para o site (mantendo o cursor
- * "Abrir" de OpenCursor); sem deploy, amplia a captura. O espaço é reservado
- * pelo aspect-ratio, então a imagem não causa layout shift.
+ * Vitrine interativa dos projetos principais.
+ *
+ *   catálogo (≥ 768px, movimento permitido)  índice + apresentação do projeto
+ *       selecionado. A seleção é guiada pela rolagem (palco fixado, ver
+ *       useScrollGallery) e também pelo índice, que leva a rolagem ao projeto.
+ *   sequência (celular, janela baixa, movimento reduzido)  um projeto abaixo do
+ *       outro, com a revelação da captura por máscara ao entrar na tela.
+ *
+ * É a mesma galeria de antes, evoluída: o mesmo hook de rolagem, os mesmos
+ * dados, o mesmo diálogo de detalhes e o mesmo modo para celular.
  */
-function ProjectShot({
-  project,
-  index,
-  onZoom,
-}: {
-  project: Resolved
-  index: number
-  onZoom: () => void
-}) {
-  const [state, setState] = useState<"loading" | "loaded" | "error">("loading")
-  const hasImage = Boolean(project.cover) && state !== "error"
-
-  const content = (
-    <>
-      <BrowserChrome title={project.title} />
-      {hasImage ? (
-        <img
-          src={project.cover}
-          alt={`Captura real do projeto ${project.title}`}
-          width={1600}
-          height={1000}
-          loading={index < 2 ? "eager" : "lazy"}
-          decoding="async"
-          data-state={state}
-          onLoad={() => setState("loaded")}
-          onError={() => setState("error")}
-        />
-      ) : (
-        <div className="image-placeholder">
-          <Code2 />
-          <span>
-            {state === "error"
-              ? "Não foi possível carregar a captura"
-              : "Captura real será adicionada"}
-          </span>
-          <small>O projeto já está disponível no repositório</small>
-        </div>
-      )}
-      {hasImage && !project.demo && (
-        <span className="pg-hint">Clique para ampliar</span>
-      )}
-    </>
-  )
-
-  /*
-   * Cena do mockup (3.1 e 3.2): planos separados em profundidade.
-   *   fundo   · moldura deslocada, atrás da captura
-   *   meio    · a captura (única parte que recebe clique)
-   *   frente  · numeração e marcas de canto, fora da área da captura
-   * Só a captura é conteúdo; o resto é decorativo (aria-hidden). A inclinação
-   * vem de useTilt (variáveis --rx/--ry); a máscara de entrada fica em
-   * `.pg-shot-mask`, separada, para o recorte não cortar a inclinação.
-   */
-  return (
-    <div className="pg-shot">
-      <div className="pg-scene">
-        <span className="pg-shadow" aria-hidden="true" />
-        <div className="pg-tilt">
-          <span className="pg-plane" aria-hidden="true" />
-          <div className="pg-shot-mask">
-            {project.demo ? (
-              <a
-                className="pg-frame pg-frame-action"
-                href={project.demo}
-                target="_blank"
-                rel="noreferrer"
-                data-cursor="open"
-                data-cursor-title={project.title}
-                data-cursor-url={project.demo}
-                aria-label={`Abrir o site de ${project.title} em nova aba`}
-              >
-                {content}
-              </a>
-            ) : (
-              <button
-                className="pg-frame pg-frame-action"
-                type="button"
-                disabled={!hasImage}
-                aria-label={
-                  hasImage ? `Ampliar captura do projeto ${project.title}` : undefined
-                }
-                data-cursor-label={hasImage ? "Ampliar" : undefined}
-                onClick={onZoom}
-              >
-                {content}
-              </button>
-            )}
-          </div>
-          <span className="pg-tag" aria-hidden="true">
-            {project.index}
-          </span>
-          <span className="pg-corners" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <i />
-          </span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function ProjectPanel({
-  project,
-  position,
-  total,
-  onOpenShots,
-  onOpenDetails,
-}: {
-  project: Resolved
-  position: number
-  total: number
-  onOpenShots: (title: string, images: LightboxImage[], index: number) => void
-  onOpenDetails: () => void
-}) {
-  const openShots = () =>
-    onOpenShots(
-      project.title,
-      project.images.map((src, i) => ({
-        src,
-        alt: `Captura ${i + 1} do projeto ${project.title}`,
-      })),
-      0,
-    )
-
-  return (
-    <article
-      className="pg-panel"
-      id={projectAnchor(project.slug)}
-      data-pg-index={position}
-      data-accent={project.accent}
-      style={{ "--i": position } as React.CSSProperties}
-      aria-label={`Projeto ${position + 1} de ${total}: ${project.title}`}
-    >
-      <ProjectShot project={project} index={position} onZoom={openShots} />
-      <div className="pg-copy">
-        <p className="pg-topline" style={{ "--k": 0 } as React.CSSProperties}>
-          <span>
-            {project.index} / {pad(total)}
-          </span>
-          <span>{project.eyebrow}</span>
-        </p>
-        <h3 className="pg-title" style={{ "--k": 1 } as React.CSSProperties}>
-          {project.title}
-        </h3>
-        <p className="pg-status" style={{ "--k": 2 } as React.CSSProperties}>
-          <span aria-hidden="true" />
-          {project.status}
-        </p>
-        <p className="pg-desc" style={{ "--k": 3 } as React.CSSProperties}>
-          {project.description}
-        </p>
-        <ul
-          className="tech-list pg-tech"
-          aria-label={`Tecnologias de ${project.title}`}
-          style={{ "--k": 4 } as React.CSSProperties}
-        >
-          {project.tech.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <div className="pg-actions" style={{ "--k": 5 } as React.CSSProperties}>
-          {project.demo && (
-            <ExternalLink
-              href={project.demo}
-              className="button button-primary pg-btn"
-              cursorLabel="Visitar"
-            >
-              Demonstração <ArrowUpRight size={16} />
-            </ExternalLink>
-          )}
-          <button
-            type="button"
-            className="button button-secondary pg-btn"
-            onClick={onOpenDetails}
-            aria-haspopup="dialog"
-            data-cursor-label="Explorar"
-          >
-            <Info size={16} aria-hidden="true" />
-            Mais informações
-            <span className="sr-only"> sobre {project.title}</span>
-          </button>
-          <ExternalLink
-            href={project.repo}
-            className="button button-secondary pg-btn pg-btn-icon"
-            cursorLabel="Repositório"
-          >
-            <GitBranch size={16} aria-hidden="true" />
-            <span className="pg-btn-label">GitHub</span>
-            <span className="sr-only"> de {project.title}</span>
-          </ExternalLink>
-          {project.demo && project.images.length > 1 && (
-            <button type="button" className="link-button" onClick={openShots}>
-              Ver capturas ({project.images.length})
-            </button>
-          )}
-        </div>
-      </div>
-    </article>
-  )
-}
-
 export function ProjectsGallery({
   onOpenShots,
 }: {
@@ -277,6 +80,16 @@ export function ProjectsGallery({
     slugAnchors,
   })
 
+  // Sentido da troca (para espelhar a coreografia ao voltar). Derivado durante
+  // a renderização: o estado só muda quando o projeto ativo muda.
+  const [view, setView] = useState<{ index: number; dir: Direction }>({
+    index: active,
+    dir: 1,
+  })
+  if (view.index !== active) {
+    setView({ index: active, dir: active > view.index ? 1 : -1 })
+  }
+
   const closeDetails = useCallback(() => setDetailsSlug(null), [])
   const detailsProject = resolved.find((p) => p.slug === detailsSlug)
 
@@ -288,9 +101,9 @@ export function ProjectsGallery({
     setDetailsSlug(slug)
   }
 
-  // 3.3  Revelação por máscara no modo em sequência (celular, movimento
-  // reduzido não entra): uma vez por entrada na tela. Sem JS, sem
-  // IntersectionObserver ou em movimento reduzido, a captura já aparece inteira.
+  // Revelação por máscara no modo em sequência (celular; movimento reduzido não
+  // entra): uma vez por entrada na tela. Sem JS, sem IntersectionObserver ou em
+  // movimento reduzido, a captura já aparece inteira.
   useEffect(() => {
     if (mode !== "stacked" || !("IntersectionObserver" in window)) return
     if (window.matchMedia(REDUCED_QUERY).matches) return
@@ -319,16 +132,9 @@ export function ProjectsGallery({
     }
   }, [mode])
 
-  // 3.6  Setas Esquerda/Direita movem o projeto ativo a partir do HUD.
-  const onHudKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
-    const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0
-    if (!step) return
-    event.preventDefault()
-    const next = Math.min(Math.max(active + step, 0), total - 1)
-    goTo(next)
-    event.currentTarget
-      .querySelectorAll<HTMLButtonElement>("button")
-      [next]?.focus({ preventScroll: true })
+  const panelProps = {
+    total,
+    onOpenShots,
   }
 
   return (
@@ -337,110 +143,53 @@ export function ProjectsGallery({
         className="pg"
         ref={pgRef}
         data-mode={mode}
-        style={{ "--n": total, "--m": total - 1 } as React.CSSProperties}
+        style={{ "--n": total, "--m": total - 1 } as CSSProperties}
       >
         <div className="pg-outer" ref={outerRef}>
-          <div
-            className="pg-stage"
-            data-trail
-            ref={stageRef}
-            role="region"
-            aria-label="Galeria de projetos"
-          >
-            <div className="pg-track">
-              {resolved.map((project, position) => (
-                <ProjectPanel
-                  key={project.slug}
-                  project={project}
-                  position={position}
-                  total={total}
-                  onOpenShots={onOpenShots}
-                  onOpenDetails={() => openDetails(project.slug)}
-                />
-              ))}
-            </div>
-            {mode === "scroll" && (
-              <nav className="pg-hud" aria-label="Projetos" onKeyDown={onHudKeyDown}>
-                <ol>
-                  {resolved.map((project, i) => (
-                    <li key={project.slug}>
-                      <button
-                        type="button"
-                        aria-current={active === i ? "true" : undefined}
-                        onClick={() => goTo(i)}
-                      >
-                        <span>{project.index}</span>
-                        <span className="pg-hud-name">{project.title}</span>
-                        <span className="sr-only">
-                          Ir para o projeto {project.title}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-                <div className="pg-bar" aria-hidden="true">
-                  <i />
-                  {resolved.map((project, i) => (
-                    <b
-                      key={project.slug}
-                      style={{ "--k": i } as React.CSSProperties}
-                      data-reached={active >= i}
-                    />
-                  ))}
+          {mode === "scroll" ? (
+            <div
+              className="pg-stage"
+              data-trail
+              ref={stageRef}
+              role="region"
+              aria-label="Catálogo de projetos"
+            >
+              <div className="pg-catalog">
+                <ProjectIndex projects={resolved} active={active} onSelect={goTo} />
+                <div className="pg-present">
+                  <AnimatedProvider value={true}>
+                    <AnimatePresence initial={false} custom={view.dir}>
+                      <ProjectPanel
+                        key={resolved[active].slug}
+                        project={resolved[active]}
+                        position={active}
+                        onOpenDetails={() => openDetails(resolved[active].slug)}
+                        {...panelProps}
+                      />
+                    </AnimatePresence>
+                  </AnimatedProvider>
                 </div>
-                <span className="pg-count" aria-hidden="true">
-                  {pad(active + 1)} / {pad(total)}
-                </span>
-                {/* Posição para leitores de tela, anunciada só quando muda. */}
-                <p className="sr-only" role="status">
-                  Projeto {active + 1} de {total}: {resolved[active]?.title}
-                </p>
-              </nav>
-            )}
-          </div>
+              </div>
+            </div>
+          ) : (
+            <div className="pg-stage" data-trail ref={stageRef} role="region" aria-label="Projetos">
+              <div className="pg-track">
+                {resolved.map((project, position) => (
+                  <ProjectPanel
+                    key={project.slug}
+                    project={project}
+                    position={position}
+                    onOpenDetails={() => openDetails(project.slug)}
+                    {...panelProps}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
-      <div className="container">
-        <div className="complementary">
-          <div className="complementary-heading reveal-item">
-            <div>
-              <span className="section-label">Projetos complementares</span>
-              <h3>Outros experimentos e entregas</h3>
-            </div>
-            <p>Projetos que documentam a evolução em web, produto e robótica.</p>
-          </div>
-          <div className="complementary-list reveal-item">
-            {complementaryProjects.map((project, index) => (
-              <ExternalLink
-                href={project.href}
-                className="mini-project"
-                cursorLabel="Repositório"
-                key={project.name}
-              >
-                <span className="mini-index">{pad(index + 1)}</span>
-                <span>
-                  <strong>{project.name}</strong>
-                  <small>{project.kind}</small>
-                </span>
-                <span className="mini-stack">{project.stack}</span>
-                <ArrowUpRight className="mini-arrow" aria-hidden="true" />
-                {/* Contorno desenhado no hover/foco (ver .mini-outline no CSS). */}
-                <svg className="mini-outline" aria-hidden="true" focusable="false">
-                  <rect
-                    x=".5"
-                    y=".5"
-                    width="100%"
-                    height="100%"
-                    rx="6"
-                    pathLength={1}
-                  />
-                </svg>
-              </ExternalLink>
-            ))}
-          </div>
-        </div>
-      </div>
+      <ComplementaryProjects />
 
       {detailsProject && (
         <ProjectDetailsDialog

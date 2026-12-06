@@ -229,52 +229,8 @@ html[data-effects="reduced"] .hero-scroll i { display: none; }
    FASE 3 — Projetos
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* 3.1 / 3.2  Mockup em planos: fundo (moldura), meio (captura), frente
-   (numeração e marcas de canto). A inclinação (--rx/--ry, graus) vem de
-   useTilt; a sombra usa as mesmas variáveis e se afasta da inclinação.
-   A máscara de entrada fica em .pg-shot-mask para não cortar a inclinação. */
-.pg-scene { position: relative; perspective: 1100px; }
-.pg-tilt {
-  position: relative; transform-style: preserve-3d;
-  transform: rotateX(calc(var(--rx, 0) * 1deg)) rotateY(calc(var(--ry, 0) * 1deg));
-  transition: transform var(--dur-base) var(--ease-out);
-}
-.pg-scene[data-tilt="on"] .pg-tilt { will-change: transform; }
-.pg-shot-mask { position: relative; display: block; min-width: 0; }
-.pg-plane {
-  position: absolute; inset: 12px -12px -12px 12px; pointer-events: none; transform: translateZ(-26px);
-  border: 1px solid rgb(var(--red-rgb) / .28); border-radius: 4px; background: rgb(var(--red-rgb) / .04);
-}
-.pg-panel[data-accent="white"] .pg-plane { border-color: var(--line-strong); background: rgba(255, 255, 255, .02); }
-.pg-shadow {
-  position: absolute; inset: 8% 6% -6%; pointer-events: none;
-  background: radial-gradient(closest-side, rgba(0, 0, 0, .65), transparent 92%);
-  transform: translate3d(calc(var(--ry, 0) * -2.5px), calc(var(--rx, 0) * 2.5px + 14px), 0);
-  transition: transform var(--dur-base) var(--ease-out);
-}
-.pg-tag {
-  position: absolute; left: 2px; top: -24px; color: var(--accent); font: 11px var(--mono); letter-spacing: .08em;
-  transform: translateZ(40px); pointer-events: none;
-}
-.pg-corners { position: absolute; inset: -10px; pointer-events: none; transform: translateZ(24px); opacity: .75; }
-.pg-corners i { position: absolute; width: 14px; height: 14px; border: 0 solid var(--accent); }
-.pg-corners i:nth-child(1) { top: 0; left: 0; border-width: 1px 0 0 1px; }
-.pg-corners i:nth-child(2) { top: 0; right: 0; border-width: 1px 1px 0 0; }
-.pg-corners i:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 1px 1px; }
-.pg-corners i:nth-child(4) { bottom: 0; right: 0; border-width: 0 1px 1px 0; }
-
-/* 3.3  Revelação por máscara. Modo galeria: o recorte já era guiado pela
-   posição (--r); agora vive na máscara. Modo em sequência: abre uma vez ao
-   entrar na tela. Sem o atributo (sem JS, sem observer, movimento reduzido)
-   a captura aparece inteira. */
-.pg[data-mode="scroll"] .pg-shot { clip-path: none; }
-.pg[data-mode="scroll"] .pg-shot-mask { clip-path: inset(0 calc((1 - var(--r)) * 100%) 0 0); }
-.pg[data-mode="scroll"] :is(.pg-plane, .pg-shadow, .pg-tag, .pg-corners) { opacity: var(--r); }
-.pg-shot-mask[data-reveal="pending"] { clip-path: inset(0 100% 0 0); }
-.pg-shot-mask[data-reveal="done"] { clip-path: inset(0 0 0 0); transition: clip-path var(--dur-cine) var(--ease-io); }
-.pg[data-mode="stacked"] :is(.pg-plane, .pg-shadow, .pg-tag, .pg-corners) { transition: opacity var(--dur-slow) var(--ease-out) 300ms; }
-.pg[data-mode="stacked"]:has([data-reveal="pending"]) .pg-shot:has([data-reveal="pending"]) :is(.pg-plane, .pg-shadow, .pg-tag, .pg-corners) { opacity: 0; }
-@media (max-width: 767px) { .pg-plane { inset: 8px -8px -8px 8px; } .pg-corners { inset: -8px; } }
+/* 3.1–3.3 e 3.6 (mockup em planos, revelação por máscara, índice e progresso)
+   agora vivem em motion/showcase.css, junto do catálogo de projetos. */
 
 /* 3.5  Cursor contextual: rótulo curto ao lado do cursor nativo (OpenCursor). */
 .cursor-tag {
@@ -284,15 +240,6 @@ html[data-effects="reduced"] .hero-scroll i { display: none; }
 }
 .cursor-tag[data-visible="true"] { opacity: 1; }
 @media (hover: none), (pointer: coarse) { .cursor-tag { display: none; } }
-
-/* 3.6  Indicador de posição: marcas por projeto na barra e contador. */
-.pg-bar { overflow: visible; }
-.pg-bar b {
-  position: absolute; top: -4px; width: 1px; height: 9px; left: calc(var(--k) / var(--m) * 100%);
-  background: var(--line-strong); transition: background-color var(--dur-base) var(--ease-out);
-}
-.pg-bar b[data-reached="true"] { background: var(--red); }
-.pg-count { flex: none; min-width: 6ch; color: var(--dim); font: 11px var(--mono); letter-spacing: .06em; text-align: right; }
 
 /* 3.4  Apresentação ampliada: a captura é a mesma do card (FLIP em
    ProjectDetailsDialog). O painel só faz fade, para a medida do FLIP não
@@ -356,33 +303,13 @@ html[data-effects="reduced"] .hero-scroll i { display: none; }
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   FASE 5 — Contato e acabamento
+   FASE 5 — Acabamento do contato
+   O encerramento (título, links, rodapé, luz) vive em closing.css. Aqui ficam
+   só os controles que ele reaproveita: voltar ao topo e copiar e-mail.
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* 5.2  Tipografia de encerramento: a mesma linguagem do Hero (palavras
-   recortadas), com menos deslocamento (72% contra 110%) e disparo único ao
-   entrar na tela (.is-visible). A frase de apoio entra depois do título. */
-.contact-title h2 { --wc: 3; --s: .2; }
-.contact-title .kw-i {
-  --q: clamp(0, calc(var(--p, 1) * (1 + var(--wc) * var(--s)) - var(--w, 0) * var(--s)), 1);
-}
-.contact-copy > p {
-  transition: opacity var(--dur-slow) var(--ease-out) 420ms, transform var(--dur-slow) var(--ease-out) 420ms;
-}
-.contact-copy:not(.is-visible) > p { opacity: 0; transform: translate3d(0, var(--dist-s), 0); }
-
-/* 5.1  Convergência: quando a linha condutora chega ao botão (Thread.tsx
-   marca html[data-converged]), a luz de fundo sobe uma vez em direção ao
-   ponto focal. Nada anima depois. */
-.contact::before {
-  transition: transform 1400ms var(--ease-io) 200ms;
-}
-html[data-converged="true"] .contact::before {
-  transform: translate3d(calc(70px * var(--mi)), calc(-170px * var(--mi)), 0);
-}
-
-/* 5.3  Botão principal: pressão (propriedade `scale`, que convive com o
-   `transform` magnético) e estado de abertura. */
+/* Botão principal: pressão (propriedade `scale`, que convive com o `transform`
+   magnético) e estado de abertura. */
 .contact-button { position: relative; overflow: hidden; }
 .contact-button:active { scale: .97; }
 .contact-button::after {
@@ -397,102 +324,14 @@ html[data-converged="true"] .contact::before {
 }
 .contact-button:hover { transform: none; } /* o `transform` é do hook magnético */
 
-/* 5.4  Links sociais: um traço vermelho cresce sob o item e o ícone avança.
-   Só transform e opacidade; o foco usa o mesmo traço (mais o contorno global). */
-.contact-links > a, .contact-email > a { position: relative; }
-.contact-links > a::after, .contact-email > a::after {
-  content: ""; position: absolute; left: 0; bottom: -1px; width: 100%; height: 1px; background: var(--red);
-  transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); pointer-events: none;
-}
-.contact-email > a::after { bottom: -1px; }
-.contact-links > a:hover::after, .contact-links > a:focus-visible::after,
-.contact-email > a:hover::after, .contact-email > a:focus-visible::after { transform: scaleX(1); }
-.contact-links > a > span > svg:first-child, .contact-email > a > span > svg:first-child { transition: transform var(--dur-base) var(--ease-out), color var(--dur-base); }
-.contact-links > a:hover > span > svg:first-child, .contact-links > a:focus-visible > span > svg:first-child,
-.contact-email > a:hover > span > svg:first-child, .contact-email > a:focus-visible > span > svg:first-child { color: var(--text); transform: translateX(calc(3px * var(--mi))); }
-.contact-links > a:focus-visible > svg, .contact-email > a:focus-visible > svg { color: var(--red-soft); transform: translate(2px, -2px); }
-
-/* Rodapé: o traço vermelho do título volta a aparecer sobre a linha do rodapé
-   quando a convergência acontece, e a linha se dissolve nas pontas, para o
-   rodapé ler como continuação do Contato e não como uma seção nova. */
-.footer { position: relative; border-top: 0; }
-.footer::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--line-strong) 18%, var(--line-strong) 82%, transparent);
-}
-.footer .container { position: relative; }
-.footer .container::before {
-  content: ""; position: absolute; left: 0; top: -28px; width: 220px; height: 1px; background: var(--red);
-  transform: scaleX(0); transform-origin: left; transition: transform var(--dur-cine) var(--ease-io) 150ms;
-}
-.footer[data-in="true"] .container::before { transform: scaleX(1); }
-
-/* 5.5  Fechamento do título: "relevante" ganha um sublinhado vermelho que se
-   completa depois das palavras; botão e indicador entram em seguida. */
-.contact-copy h2 em { position: relative; display: inline-block; }
-.contact-copy h2 em::after {
-  content: ""; position: absolute; left: 0; right: .06em; bottom: .04em; height: 2px; background: var(--red); opacity: .8; pointer-events: none;
-  transform: scaleX(clamp(0, calc((var(--p, 1) - .7) * 3.4), 1)); transform-origin: left;
-}
-.contact-cta > * { transition: opacity var(--dur-slow) var(--ease-out) 560ms; }
-.contact-cta > .contact-status { transition-delay: 700ms; }
-.contact-copy:not(.is-visible) .contact-cta > * { opacity: 0; }
-
-/* 5.6  Disponibilidade: o texto repete o que a frase já diz (estágio ou
-   posição inicial). O ponto pulsa devagar três vezes e para. */
-.contact-status { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font: 12px/1.4 var(--mono); }
-.contact-status i { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
-.contact-status i::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--red); opacity: 0;
-}
-.contact-copy.is-visible .contact-status i::after { animation: status-ring 3200ms var(--ease-out) 1400ms 3 both; }
-@keyframes status-ring { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
-
-/* 5.7  Links: brilho vermelho bem leve atrás do item (opacidade) e seta com
-   o mesmo deslocamento do ícone. Só onde há hover real; no toque, nada muda. */
-.contact-links > a::before, .contact-email > a::before {
-  content: ""; position: absolute; inset: 0 -12px; background: linear-gradient(90deg, rgb(var(--red-rgb) / .07), transparent 75%);
-  opacity: 0; transition: opacity var(--dur-base) var(--ease-out); pointer-events: none;
-}
-.contact-links > a:focus-visible::before, .contact-email > a:focus-visible::before { opacity: 1; }
-.contact-links > a > svg, .contact-email > a > svg { transition: transform var(--dur-base) var(--ease-out), color var(--dur-base); }
-@media (hover: hover) {
-  .contact-links > a:hover::before, .contact-email > a:hover::before { opacity: 1; }
-  .contact-links > a:hover > svg, .contact-email > a:hover > svg { transform: translate(calc(3px * var(--mi)), calc(-3px * var(--mi))); }
-}
-
-/* 5.8  Voltar ao topo: a seta sobe um pouco ao passar o mouse. */
+/* Voltar ao topo: a seta sobe um pouco ao passar o mouse. */
 .back-to-top svg { transition: transform var(--dur-base) var(--ease-out); }
 @media (hover: hover) { .back-to-top:hover svg { transform: translateY(calc(-2px * var(--mi))); } }
+.back-to-top { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), border-color var(--dur-base), color var(--dur-base), background-color var(--dur-base); }
+.back-to-top:active { transform: scale(.94); }
+.back-to-top:hover { background-color: var(--surface); }
 
-/* 5.9  Redesenho dos itens do Contato (mesmos elementos, nova resolução)
-   Links: a seta vira um quadro que se acende (borda e fundo) e a seta anda
-   dentro dele; o conteúdo da linha recua 4px. Copiar: um traço vermelho
-   confirma na base do botão e o ícone de confirmação entra sem salto.
-   Rodapé: o traço ocupa a largura do container e se dissolve à direita.
-   Só transform, opacity e cores de borda/fundo; sem blur, sem loops. */
-.contact-links > a > svg, .contact-email > a > svg {
-  box-sizing: border-box; width: 36px; height: 36px; padding: 9px; border: 1px solid var(--line-strong); border-radius: 10px;
-  transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), color var(--dur-base);
-}
-.contact-links > a > svg > *, .contact-email > a > svg > * { transition: transform var(--dur-base) var(--ease-out); }
-.contact-links > a > span, .contact-email > a > span { transition: transform var(--dur-base) var(--ease-out); }
-.contact-links > a:focus-visible > svg, .contact-email > a:focus-visible > svg {
-  border-color: var(--red-line); background-color: var(--red-wash); color: var(--red-soft); transform: none;
-}
-.contact-links > a:focus-visible > svg > *, .contact-email > a:focus-visible > svg > * { transform: translate(2px, -2px); }
-@media (hover: hover) {
-  .contact-links > a:hover > svg, .contact-email > a:hover > svg {
-    border-color: var(--red-line); background-color: var(--red-wash); color: var(--red-soft); transform: none;
-  }
-  .contact-links > a:hover > svg > *, .contact-email > a:hover > svg > * { transform: translate(calc(2px * var(--mi)), calc(-2px * var(--mi))); }
-  .contact-links > a:hover > span, .contact-email > a:hover > span { transform: translateX(calc(4px * var(--mi))); }
-}
-/* toque: o quadro acende enquanto o dedo está sobre a linha */
-@media (hover: none) {
-  .contact-links > a:active > svg, .contact-email > a:active > svg { border-color: var(--red-line); background-color: var(--red-wash); color: var(--red-soft); }
-}
-
+/* Copiar e-mail: um traço vermelho confirma na base e o ícone entra sem salto. */
 .copy-button { position: relative; overflow: hidden; }
 .copy-button::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--red); pointer-events: none;
@@ -502,27 +341,11 @@ html[data-converged="true"] .contact::before {
 .copy-button[data-status="copied"] { border-color: var(--red-line); background: var(--red-wash); }
 .copy-button[data-status="copied"] svg { color: var(--red-soft); animation: copy-check var(--dur-base) var(--ease-out) 1 both; }
 @keyframes copy-check { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-
-.footer .container::before {
-  width: 100%; background: linear-gradient(90deg, var(--red), rgb(var(--red-rgb) / 0) 70%);
-}
-
-.back-to-top { transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out), border-color var(--dur-base), color var(--dur-base), background-color var(--dur-base); }
-.back-to-top:active { transform: scale(.94); }
-.back-to-top:hover { background-color: var(--surface); }
-
-/* Movimento reduzido: tudo do Contato e do rodapé aparece pronto e parado. */
 @media (prefers-reduced-motion: reduce) {
-  .contact-copy h2 em::after, .footer .container::before { transform: scaleX(1); transition: none; }
-  .contact-cta > * { transition: none; }
-  .contact-copy:not(.is-visible) .contact-cta > * { opacity: 1; }
-  .contact-copy.is-visible .contact-status i::after { animation: none; }
   .copy-button::after { transition: none; }
   .copy-button[data-status="copied"] svg { animation: none; }
 }
-html[data-effects="reduced"] .contact-copy h2 em::after, html[data-effects="reduced"] .footer .container::before { transform: scaleX(1); transition: none; }
-html[data-effects="reduced"] .contact-copy:not(.is-visible) .contact-cta > * { opacity: 1; }
-html[data-effects="reduced"] .contact-status i::after { animation: none; }
+
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -544,4 +367,3 @@ html[data-effects="reduced"] .cursor-trail { display: none; }
    confirma, desabilitado se distingue por forma (opacidade + cursor), não só
    por cor. Os componentes novos já usam estas mesmas durações e curvas. */
 :where(button, [role="button"], a.button):disabled, :where(button):disabled { cursor: not-allowed; }
-.pg-frame-action:disabled { cursor: default; }

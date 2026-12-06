@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState, type RefObject } from "react"
+import { isSmoothScrollActive, scrollToY } from "../motion/smoothScroll"
 
 /**
- * Galeria horizontal guiada pela rolagem vertical.
+ * Catálogo de projetos guiado pela rolagem vertical.
  *
- * O container externo (`outer`) é alto: sua altura é `100svh + (n - 1) · largura`.
- * Dentro dele, o palco (`stage`) fica `sticky` com 100svh. O progresso real da
- * rolagem dentro de `outer` vira `--pg-pos` (0 … n-1, em "projetos") gravado no
- * palco; o CSS faz o resto (translate3d da trilha e as entradas de cada projeto).
+ * O container externo (`outer`) é alto: sua altura é `100svh + (n - 1) · passo`
+ * (o passo vem do CSS). Dentro dele, o palco (`stage`) fica `sticky` com 100svh.
+ * O progresso real da rolagem dentro de `outer` vira `--pg-pos` (0 … n-1, em
+ * "projetos") gravado no palco; o CSS usa a variável para a barra de progresso e
+ * para o deslocamento discreto da captura, e o índice ativo (com histerese, para
+ * não oscilar na fronteira entre dois projetos) vira o projeto em apresentação.
  *
  * Custo:
  * - nenhum laço contínuo: só um listener passivo de `scroll`, que agenda UM
@@ -15,9 +18,11 @@ import { useEffect, useRef, useState, type RefObject } from "react"
  * - o layout (topo e distância rolável) é medido em cache e só é remedido quando
  *   o corpo da página ou a janela mudam de tamanho — nunca a cada quadro.
  *
- * Devolve o índice do projeto ativo (para a navegação) e `goTo`, que rola a
- * página até a posição de um projeto — usado pela navegação, por links
- * `#projeto-…` e por foco via teclado em um projeto fora de vista.
+ * Devolve o índice do projeto ativo (para a navegação) e `goTo`, que leva a
+ * página à posição de um projeto — usado pelo índice, por links `#projeto-…` e
+ * por foco via teclado. Com o palco já fixado na tela, o salto é imediato (a
+ * imagem não rola, só a apresentação troca, com a transição própria); vindo de
+ * fora, a rolagem suave leva até a entrada do catálogo e só então posiciona.
  */
 export function useScrollGallery({
   enabled,
@@ -34,9 +39,7 @@ export function useScrollGallery({
   slugAnchors: readonly string[]
 }) {
   const [active, setActive] = useState(0)
-  const goToRef = useRef<(index: number, behavior?: ScrollBehavior) => void>(
-    () => {},
-  )
+  const goToRef = useRef<(index: number, immediate?: boolean) => void>(() => {})
 
   useEffect(() => {
     const outer = outerRef.current
@@ -64,7 +67,9 @@ export function useScrollGallery({
         lastPos = pos
         stage.style.setProperty("--pg-pos", String(pos))
       }
-      const index = Math.round(pos)
+      // Histerese: só troca de projeto depois de passar 0,08 da metade do caminho.
+      const index =
+        lastIndex < 0 || Math.abs(pos - lastIndex) > 0.58 ? Math.round(pos) : lastIndex
       if (index !== lastIndex) {
         lastIndex = index
         setActive(index)
@@ -82,9 +87,17 @@ export function useScrollGallery({
       else window.removeEventListener("scroll", request)
     }
 
-    const goTo = (index: number, behavior: ScrollBehavior = "auto") => {
+    const goTo = (index: number, immediate = false) => {
       const clamped = Math.min(Math.max(index, 0), count - 1)
-      window.scrollTo({ top: top + (clamped / max) * range, behavior })
+      const target = top + (clamped / max) * range
+      const pinned = window.scrollY >= top - 2 && window.scrollY <= top + range + 2
+      if (immediate || pinned || !isSmoothScrollActive()) {
+        scrollToY(target, { immediate: true })
+      } else {
+        // De fora do catálogo: rolagem suave até a entrada e só então o projeto,
+        // para o visitante não ver os projetos intermediários passando.
+        scrollToY(top, { onComplete: () => scrollToY(target, { immediate: true }) })
+      }
     }
     goToRef.current = goTo
 
@@ -138,13 +151,13 @@ export function useScrollGallery({
       )
       if (!panel) return
       const index = Number(panel.dataset.pgIndex)
-      if (Math.abs(lastPos - index) > 0.5) goTo(index, "instant")
+      if (Math.abs(lastPos - index) > 0.5) goTo(index, true)
     }
     outer.addEventListener("focusin", onFocusIn)
 
     // Abertura direta em /#projeto-…
     const hashIndex = slugAnchors.indexOf(location.hash.slice(1))
-    if (hashIndex >= 0) goTo(hashIndex, "instant")
+    if (hashIndex >= 0) goTo(hashIndex, true)
 
     return () => {
       listen(false)

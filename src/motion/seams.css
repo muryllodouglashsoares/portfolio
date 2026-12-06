@@ -74,7 +74,7 @@
 }
 [data-seam="slide"] .seam-rule::after { content: ""; position: absolute; left: 0; top: 0; width: 220px; height: 1px; background: var(--red); }
 .journey > .container { opacity: calc(1 - var(--lk) * .35); }
-.contact-grid { opacity: calc(.36 * (.4 + var(--arrive, 1) * .6)); }
+.closing-field { opacity: calc(.4 + var(--arrive, 1) * .6); }
 
 /* Movimento reduzido: sem marcas e sem efeitos de saída (tudo parado e legível) */
 @media (prefers-reduced-motion: reduce) { .seam { display: none; } }
