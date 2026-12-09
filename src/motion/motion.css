@@ -146,13 +146,26 @@ html[data-effects="reduced"] .kw-i { transform: none; }
    FASE 2 — Hero e Sobre
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* 2.3  Iluminação interativa: halo vermelho atrás da palavra e do retrato.
-   Só opacidade e transform; some quando o cursor sai; não existe em toque. */
+/* 2.3  Iluminação interativa: luz vermelha suave que acompanha o cursor.
+   Antes o halo ficava ATRÁS do retrato e clareava só o fundo: a borda escura do
+   recorte da foto (cabelo/contorno) ficava de fora da luz e aparecia como uma
+   "zona de sombra" quadrada. Agora a luz é aplicada por cima, em modo `screen`,
+   então clareia fundo e recorte na mesma proporção e o contraste não aumenta.
+   - intensidade baixa e queda gradual (várias paradas, sem borda visível);
+   - só opacidade e transform; some quando o cursor sai; não existe em toque. */
 .hero-light {
-  position: absolute; z-index: 1; left: 0; top: 0; width: min(70cqw, 760px); aspect-ratio: 1;
+  position: absolute; z-index: 3; left: 0; top: 0; width: min(78cqw, 880px); aspect-ratio: 1;
   border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(closest-side, rgb(var(--red-rgb) / .2), rgb(var(--red-rgb) / .07) 50%, transparent 100%);
-  transition: opacity var(--dur-slow) var(--ease-out);
+  mix-blend-mode: screen;
+  background: radial-gradient(closest-side,
+    rgb(var(--red-rgb) / .085) 0%,
+    rgb(var(--red-rgb) / .075) 14%,
+    rgb(var(--red-rgb) / .056) 30%,
+    rgb(var(--red-rgb) / .035) 48%,
+    rgb(var(--red-rgb) / .017) 66%,
+    rgb(var(--red-rgb) / .006) 84%,
+    transparent 100%);
+  transition: opacity calc(var(--dur-slow) * 1.4) var(--ease-out);
 }
 .hero[data-light="on"] .hero-light { opacity: 1; }
 .hero[data-parallax="on"] .hero-light, .hero[data-parallax="on"] .hero-portrait { will-change: transform; }
