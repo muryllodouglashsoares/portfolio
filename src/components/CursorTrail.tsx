@@ -2,12 +2,16 @@ import { useEffect, useRef } from "react"
 import { MOTION } from "../motion/config"
 import { CURSOR_FX_QUERY, watchQuery } from "../motion/prefs"
 import { subscribePointer } from "../motion/pointerBus"
+import { CURSOR_INTERACTIVE, CURSOR_NATIVE } from "../motion/cursorTargets"
 
 /**
  * Rastro do cursor: quatro pontos pequenos que seguem o ponteiro com atraso.
  *
  * - Só nas áreas marcadas com `data-trail` (Hero e palco de Projetos), nunca
- *   sobre links, botões ou o cartão do cursor contextual.
+ *   sobre links, botões, campos ou o cartão do cursor contextual (as mesmas
+ *   regras de `cursorTargets`, usadas pelo Red Orbit).
+ * - Convive com o Red Orbit: pontos menores, mais fracos e mais lentos que o
+ *   anel, para ficarem atrás dele e não competirem.
  * - Só mouse em tela de desktop e sem movimento reduzido; em outros casos o
  *   componente não registra nada.
  * - Usa o barramento de ponteiro compartilhado (um listener para o site).
@@ -15,7 +19,7 @@ import { subscribePointer } from "../motion/pointerBus"
  *   os pontos somem depois de `idleMs` parado. É puramente decorativo: dá
  *   para removê-lo sem afetar nenhuma função.
  */
-const TRAIL_BLOCKERS = "a, button, input, textarea, select, [data-cursor], [data-cursor-label]"
+const TRAIL_BLOCKERS = `${CURSOR_INTERACTIVE}, ${CURSOR_NATIVE}`
 
 export function CursorTrail() {
   const rootRef = useRef<HTMLDivElement>(null)
@@ -42,7 +46,7 @@ export function CursorTrail() {
       let moving = false
       dots.forEach((dot, i) => {
         const lead = i === 0 ? { x: tx, y: ty } : pos[i - 1]
-        const k = 0.34 - i * 0.06
+        const k = 0.22 - i * 0.04 // atrás do anel do Red Orbit (que usa ~0,3)
         pos[i].x += (lead.x - pos[i].x) * k
         pos[i].y += (lead.y - pos[i].y) * k
         if (Math.abs(lead.x - pos[i].x) > 0.3 || Math.abs(lead.y - pos[i].y) > 0.3) moving = true

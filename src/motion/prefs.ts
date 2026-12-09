@@ -11,6 +11,8 @@ export const MOTION_QUERY = "(prefers-reduced-motion: no-preference)"
 export const FINE_POINTER_QUERY = "(hover: hover) and (pointer: fine)"
 /** Efeitos de cursor: ponteiro preciso, tela de desktop e movimento permitido. */
 export const CURSOR_FX_QUERY = `${FINE_POINTER_QUERY} and (min-width: 768px) and ${MOTION_QUERY}`
+/** Red Orbit (cursor substituto): ponteiro preciso e movimento permitido, em qualquer largura. */
+export const ORBIT_QUERY = `${FINE_POINTER_QUERY} and ${MOTION_QUERY}`
 
 /**
  * Observa uma media query: chama `onChange` agora e a cada mudança.
