@@ -35,8 +35,16 @@ const contentVariants: Variants = {
  */
 export function ComplementaryProjects() {
   return (
-    <div className="container">
-      <div className="complementary">
+    <>
+      <div className="pg-synthesis-band surface-gradient" aria-hidden="true">
+        <div className="container pg-synthesis-inner">
+          <p className="pg-synthesis-quote display-giant">
+            Código real, problemas reais, engenharia na prática.
+          </p>
+        </div>
+      </div>
+      <div className="container">
+        <div className="complementary">
         <div className="complementary-heading reveal-item">
           <div>
             <span className="section-label">Projetos complementares</span>
@@ -81,5 +89,6 @@ export function ComplementaryProjects() {
         </m.ol>
       </div>
     </div>
+    </>
   )
 }

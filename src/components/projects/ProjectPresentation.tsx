@@ -188,6 +188,9 @@ function ProjectShot({
         <div className="pg-tilt">
           <Deco className="pg-plane" aria-hidden="true" {...decoProps} />
           <Mask className="pg-shot-mask" {...maskProps}>
+            <span className="pg-vertical-badge" aria-hidden="true">
+              {project.index} · {project.status}
+            </span>
             {project.demo ? (
               <a
                 className="pg-frame pg-frame-action"
@@ -287,6 +290,8 @@ export function ProjectPanel({
       id={present ? projectAnchor(project.slug) : undefined}
       data-pg-index={position}
       data-accent={project.accent}
+      data-theme={position % 2 === 1 ? "light" : "dark"}
+      data-side={position % 2 === 1 ? "flip" : "normal"}
       style={{ "--i": position } as CSSProperties}
       aria-label={`Projeto ${position + 1} de ${total}: ${project.title}`}
       // O painel que está saindo não recebe foco nem é lido por leitores de tela.

@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
+import { ChevronLeft, ChevronRight, Code2 } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import type { LightboxImage } from "../ProjectLightbox"
 import { useScrollGallery } from "../../hooks/useScrollGallery"
 import { REDUCED_QUERY } from "../../motion/prefs"
+import { scrollToElement } from "../../motion/smoothScroll"
 import { useTilt } from "../../motion/useTilt"
 import { ComplementaryProjects } from "./ComplementaryProjects"
 import { ProjectDetailsDialog } from "./ProjectDetailsDialog"
@@ -13,7 +15,7 @@ import {
   type Direction,
   type ResolvedProject,
 } from "./ProjectPresentation"
-import { featuredProjects, projectAnchor } from "./projectsData"
+import { categoryLabels, featuredProjects, projectAnchor } from "./projectsData"
 import { shotsFor } from "./projectShots"
 
 const resolved: ResolvedProject[] = featuredProjects.map((project) => {
@@ -101,6 +103,30 @@ export function ProjectsGallery({
     setDetailsSlug(slug)
   }
 
+  const trackRef = useRef<HTMLDivElement>(null)
+  const [focusedCard, setFocusedCard] = useState(0)
+
+  useEffect(() => {
+    setFocusedCard(active)
+  }, [active])
+
+  const selectFromCarousel = (index: number) => {
+    setFocusedCard(index)
+    if (mode === "scroll") {
+      goTo(index)
+    } else {
+      const target = document.getElementById(projectAnchor(resolved[index].slug))
+      if (target) scrollToElement(target)
+    }
+  }
+
+  const stepCarousel = (delta: number) => {
+    const next = (focusedCard + delta + total) % total
+    setFocusedCard(next)
+    const card = trackRef.current?.querySelectorAll<HTMLElement>(".pg-vcard")[next]
+    card?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
+  }
+
   // Revelação por máscara no modo em sequência (celular; movimento reduzido não
   // entra): uma vez por entrada na tela. Sem JS, sem IntersectionObserver ou em
   // movimento reduzido, a captura já aparece inteira.
@@ -139,6 +165,68 @@ export function ProjectsGallery({
 
   return (
     <>
+      {/* Seção 11: Carrossel horizontal de cards verticais (grayscale → cor) */}
+      <div className="pg-carousel-band surface-dark" role="region" aria-label="Carrossel de projetos">
+        <div className="container pg-carousel-head">
+          <span className="pg-carousel-hint">Selecione um projeto para inspecionar os detalhes</span>
+          <div className="pg-carousel-controls">
+            <button
+              type="button"
+              className="pg-carousel-btn"
+              onClick={() => stepCarousel(-1)}
+              aria-label="Projeto anterior no carrossel"
+            >
+              <ChevronLeft size={18} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="pg-carousel-btn"
+              onClick={() => stepCarousel(1)}
+              aria-label="Próximo projeto no carrossel"
+            >
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+        <div ref={trackRef} className="pg-carousel-track">
+          {resolved.map((project, index) => {
+            const isSelected = focusedCard === index
+            const primaryCat = categoryLabels[project.categories[0]]
+            return (
+              <button
+                key={project.slug}
+                type="button"
+                className="pg-vcard"
+                data-active={isSelected}
+                aria-pressed={isSelected}
+                onClick={() => selectFromCarousel(index)}
+                onFocus={() => setFocusedCard(index)}
+              >
+                <div className="pg-vcard-media">
+                  {project.cover ? (
+                    <img
+                      src={project.cover}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <div className="pg-vcard-fallback" aria-hidden="true">
+                      <Code2 size={28} />
+                      <span>{project.index}</span>
+                    </div>
+                  )}
+                </div>
+                <div className="pg-vcard-meta">
+                  <span className="pg-vcard-title">{project.title}</span>
+                  <span className="pg-vcard-tag">#{primaryCat}</span>
+                </div>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
       <div
         className="pg"
         ref={pgRef}
