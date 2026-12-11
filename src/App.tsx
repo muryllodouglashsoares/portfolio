@@ -491,16 +491,6 @@ export default function App() {
                   intro="Ferramentas que já utilizei em projetos, organizadas pelo papel que cumprem — não como uma coleção de logotipos."
                 />
                 <StackExplorer />
-                <div className="principles reveal-item">
-                  <span>Princípios de trabalho</span>
-                  <p>Interfaces claras</p>
-                  <i />
-                  <p>Dados bem modelados</p>
-                  <i />
-                  <p>Permissões no servidor</p>
-                  <i />
-                  <p>Testes onde importam</p>
-                </div>
               </div>
             </section>
 

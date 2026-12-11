@@ -231,24 +231,6 @@ export function StackExplorer() {
           <span>Uso recorrente</span>
         </div>
       </div>
-
-      {/* Inventário completo por categoria */}
-      <div className="stack-table reveal-item">
-        {stack.map(([number, title, note, items]) => (
-          <div className="stack-row" key={title}>
-            <span className="stack-number">{number}</span>
-            <div className="stack-title">
-              <h3>{title}</h3>
-              <p>{note}</p>
-            </div>
-            <ul className="stack-items" aria-label={`Tecnologias de ${title}`}>
-              {items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
     </div>
   )
 }
