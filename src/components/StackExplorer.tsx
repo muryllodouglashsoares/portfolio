@@ -4,13 +4,13 @@ const stack = [
     "01",
     "Frontend",
     "Interfaces tipadas, acessíveis e adaptáveis.",
-    ["React", "TypeScript", "JavaScript", "Tailwind CSS", "TanStack Start"],
+    ["React", "TypeScript", "JavaScript", "Tailwind CSS", "TanStack Start", "Three.js"],
   ],
   [
     "02",
     "Backend & dados",
     "APIs, autorização e modelagem relacional.",
-    ["Node.js", "Fastify", "PostgreSQL", "Prisma", "Firebase", "SQLite"],
+    ["Node.js", "Python", "FastAPI", "Fastify", "PostgreSQL", "Prisma", "Firebase", "SQLite"],
   ],
   [
     "03",
@@ -22,7 +22,7 @@ const stack = [
     "04",
     "Qualidade & entrega",
     "Testes, automação e publicação contínua.",
-    ["Vitest", "Playwright", "Docker", "GitHub Actions", "Cloudflare"],
+    ["Vitest", "pytest", "Playwright", "Docker", "GitHub Actions", "Cloudflare"],
   ],
 ] as const
 

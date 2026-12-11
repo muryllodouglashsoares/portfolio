@@ -66,6 +66,7 @@ const aboutTags: readonly (readonly [string, string])[] = [
   ["React", "#engenharia"],
   ["TypeScript", "#engenharia"],
   ["Rust", "#engenharia"],
+  ["Python", "#engenharia"],
   ["Backend", "#engenharia"],
   ["Robótica", "#robotica"],
 ]
@@ -326,9 +327,9 @@ export default function App() {
                     </p>
                     <p>
                       Meu foco é desenvolvimento web e engenharia de software.
-                      Tenho ampliado os projetos do front-end para APIs, bancos
-                      relacionais, autorização, testes e, recentemente,
-                      aplicações desktop em Rust.
+                      Nos projetos, fui do front-end a APIs, bancos de dados,
+                      controle de acesso e testes, além de aplicações desktop
+                      em Rust e automação em Python.
                     </p>
                     <div className="about-tags">
                       {aboutTags.map(([tag, href]) => (

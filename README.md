@@ -12,7 +12,7 @@ Sou estudante do 2º ano do Técnico em Informática no IFPB Itaporanga, constru
 
 Não é um portfólio de "faço sites". É o histórico de alguém aumentando a complexidade técnica projeto a projeto: de landing pages estáticas para uma plataforma com quatro perfis de usuário, Firestore e regras de segurança testadas.
 
-## O que estou construindo
+## Evolução dos projetos
 
 A progressão dos meus projetos segue um caminho direto:
 
@@ -24,9 +24,33 @@ Comecei com páginas e interfaces para fixar HTML, CSS, JavaScript e responsivid
 
 ## Projetos em destaque
 
-### 🎓 [Tekidu](https://github.com/muryllodouglashsoares/Tekidu) — em desenvolvimento
+### [LexContract](https://github.com/muryllodouglashsoares/law-contract-management) — concluído
 
-O projeto de maior complexidade do portfólio. Uma plataforma de gestão e acompanhamento acadêmico com quatro experiências separadas — administrador, professor, estudante e responsável — cada uma com telas e permissões próprias.
+Gestão de contratos jurídicos com API própria, PostgreSQL e permissões por papel. Stack: React · TypeScript · Fastify · Prisma.
+
+### LaiSER — em desenvolvimento
+
+Central de monitoramento dos laboratórios de informática do IFPB Itaporanga: estado dos computadores, ocorrências e atualização em tempo real, com painéis de administrador e professor. Stack: React · TypeScript · Fastify · Prisma · PostgreSQL · Socket.IO. Uso restrito, sem demonstração pública.
+
+### [Evidence Finder](https://github.com/muryllodouglashsoares/evidence-finder) — concluído
+
+Busca local em PDFs, imagens e textos. Stack: Tauri · Rust · React · SQLite FTS5. Sem instalador publicado.
+
+### [GitFlow Desktop](https://github.com/muryllodouglashsoares/gitflow) — concluído
+
+Interface desktop para repositórios Git locais. Stack: Tauri · Rust · React. Sem instalador.
+
+### [Remote-Phone](https://github.com/muryllodouglashsoares/Remote-Phone) — concluído
+
+Celular Android como painel de controle do Windows na rede local. Stack: Python · FastAPI · JavaScript.
+
+### [Bus Booking](https://github.com/muryllodouglashsoares/Bus-Booking) — concluído
+
+Reserva de assentos com transações e regras do Firestore. Stack: React · TypeScript · Firebase · Three.js. [Demo](https://bus-booking-4d3.pages.dev/)
+
+### 🎓 [Tekidu](https://github.com/muryllodouglashsoares/Tekidu) — concluído
+
+Uma plataforma de gestão e acompanhamento acadêmico com quatro experiências separadas — administrador, professor, estudante e responsável — cada uma com telas e permissões próprias.
 
 - **O que resolve:** informações acadêmicas (notas, frequência, boletim, avisos) espalhadas entre planilhas e sistemas dispersos.
 - **Como:** autenticação completa com Firebase Auth (login, primeiro acesso, recuperação de senha), dados acadêmicos no Cloud Firestore, e autorização por perfil garantida via **Firestore Security Rules** — não apenas escondida na interface.
@@ -97,7 +121,7 @@ Robô seguidor de linha em LEGO Spike Prime para competição do IFPB, com duas 
 ![Python](https://img.shields.io/badge/-Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![LEGO SPIKE Prime](https://img.shields.io/badge/-LEGO_SPIKE_Prime-E3000B?style=flat-square)
 
-*Este portfólio em si (o código deste repositório) é construído com React 19, TypeScript, TanStack Start e Tailwind CSS 4, hospedado na Cloudflare Pages.*
+*Este portfólio em si (o código deste repositório) é construído com React 19, TypeScript, Vite e Tailwind CSS 4, hospedado na Cloudflare Pages.*
 
 ## Atualmente estudando
 
@@ -109,7 +133,7 @@ Robô seguidor de linha em LEGO Spike Prime para competição do IFPB, com duas 
 
 ## Objetivos
 
-- Aprofundar backend e modelagem de dados além do Firebase, incluindo bancos relacionais
+- Aprofundar backend e modelagem de dados
 - Evoluir o Tekidu com mais recursos acadêmicos e melhor cobertura de testes
 - Aplicar estruturas de dados e arquitetura de software em projetos de maior escala
 - Ganhar experiência prática em automação e robótica autônoma

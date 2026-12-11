@@ -39,8 +39,11 @@ export type FeaturedProject = {
   tech: string[]
   status: string
   image?: string
-  repo: string
+  /** Opcional: projetos sem repositório público não exibem o botão do GitHub. */
+  repo?: string
   demo?: string
+  /** Texto da barra do mockup quando o projeto não tem endereço público. */
+  chromeLabel?: string
   accent: "red" | "white"
   categories: CategoryId[]
   problem: string
@@ -59,7 +62,7 @@ export const featuredProjects: FeaturedProject[] = [
     detail:
       "Um projeto de ponta a ponta: interface, API própria, banco relacional, autorização por papéis, testes e pipeline de entrega.",
     tech: ["React", "TypeScript", "Fastify", "Prisma", "PostgreSQL"],
-    status: "Em desenvolvimento",
+    status: "Concluído",
     image:
       "https://raw.githubusercontent.com/muryllodouglashsoares/law-contract-management/main/docs/screenshots/dashboard.webp",
     repo: `${github}/law-contract-management`,
@@ -78,62 +81,8 @@ export const featuredProjects: FeaturedProject[] = [
     ],
   },
   {
-    slug: "evidence-finder",
-    index: "02",
-    title: "Evidence Finder",
-    eyebrow: "Desktop · Privacidade local",
-    description:
-      "Aplicação desktop para organizar e pesquisar PDFs, imagens, textos e conversas, com referência à fonte e exportação de evidências.",
-    detail:
-      "Processamento local, OCR e busca exata, semântica ou híbrida sobre projetos independentes.",
-    tech: ["Tauri 2", "Rust", "React", "SQLite FTS5", "Tesseract"],
-    status: "Em desenvolvimento",
-    image:
-      "https://raw.githubusercontent.com/muryllodouglashsoares/evidence-finder/main/docs/screenshots/Dashboard.png",
-    repo: `${github}/evidence-finder`,
-    accent: "white",
-    categories: ["desktop"],
-    problem:
-      "Encontrar uma informação específica em muitas capturas de tela, PDFs e conversas exige abrir arquivo por arquivo, e é difícil provar de onde veio cada trecho.",
-    features: [
-      "Projetos independentes, cada um com pasta, banco SQLite e índice próprios",
-      "Importação de PNG, JPEG, TXT e PDF, com detecção de duplicatas por SHA-256",
-      "Extração de texto e OCR local via Tesseract (instalado à parte)",
-      "Pesquisa exata (SQLite FTS5), por significado (embeddings locais, com modelo instalado pelo usuário) e híbrida",
-      "Exportação dos resultados em relatório PDF e manifest.json, com a fonte verificada por SHA-256",
-    ],
-    statusNote:
-      "Versão 0.1.0, testada em Linux. Validação do fluxo completo no Windows, instalador e release para download ainda estão pendentes.",
-  },
-  {
-    slug: "gitflow-desktop",
-    index: "03",
-    title: "GitFlow Desktop",
-    eyebrow: "Desktop · Developer tool",
-    description:
-      "Interface desktop para operar repositórios Git locais com branches, revisão de diff, commits seletivos e sincronização segura.",
-    detail:
-      "O núcleo em Rust executa o Git sem shell e confirma os resultados reais antes de reportar sucesso.",
-    tech: ["Tauri", "Rust", "React", "TypeScript", "Git CLI"],
-    status: "Em desenvolvimento",
-    repo: `${github}/gitflow`,
-    accent: "white",
-    categories: ["desktop"],
-    problem:
-      "Operações do Git pelo terminal exigem comandos precisos, e um descuido pode incluir arquivos indesejados em um commit ou enviar alterações para o destino errado.",
-    features: [
-      "Leitura do repositório: branch, estado, arquivos alterados e diffs, com preparados e não preparados separados",
-      "Listagem, criação e troca de branches, com a troca bloqueada quando há alterações rastreadas",
-      "Commit seletivo: só os arquivos marcados entram, com revisão do diff exato",
-      "Diagnóstico de sincronização e fetch, pull e push com confirmação do destino",
-      "Push sem --force; main e master exigem segunda confirmação, validada também no backend",
-    ],
-    statusNote:
-      "Fases 1 a 3 (leitura, operações locais e sincronização remota) implementadas. Ainda sem instalador: hoje o app roda em modo de desenvolvimento.",
-  },
-  {
     slug: "tekidu",
-    index: "04",
+    index: "02",
     title: "Tekidu",
     eyebrow: "Plataforma acadêmica · Web",
     description:
@@ -141,7 +90,7 @@ export const featuredProjects: FeaturedProject[] = [
     detail:
       "Autenticação, dados acadêmicos, regras de acesso testadas e uma experiência mobile dedicada.",
     tech: ["React", "TypeScript", "Firebase Auth", "Firestore", "Vitest"],
-    status: "Em desenvolvimento",
+    status: "Concluído",
     image:
       "https://raw.githubusercontent.com/muryllodouglashsoares/Tekidu/main/docs/screenshots/landing-page.png",
     repo: `${github}/Tekidu`,
@@ -158,6 +107,124 @@ export const featuredProjects: FeaturedProject[] = [
       "Interface mobile dedicada, PWA instalável e painel de acessibilidade",
       "Regras de segurança do Firestore com suíte de testes própria (Vitest + Firebase Emulator)",
     ],
+  },
+  {
+    slug: "laiser",
+    index: "03",
+    title: "LaiSER",
+    eyebrow: "Monitoramento · Web em tempo real",
+    description:
+      "Central de monitoramento dos laboratórios de informática do IFPB Itaporanga, com o estado de cada computador, as ocorrências abertas e atualização em tempo real.",
+    detail:
+      "Desenvolvido para a minha escola: monorepo com interface em React, API em Fastify, banco PostgreSQL e comunicação em tempo real, com painéis para administrador e professor.",
+    tech: ["React", "TypeScript", "Fastify", "Prisma", "PostgreSQL", "Socket.IO"],
+    status: "Em desenvolvimento",
+    accent: "white",
+    chromeLabel: "acesso restrito · IFPB Itaporanga",
+    categories: ["web", "academico"],
+    problem:
+      "Em laboratórios de informática, acompanhar o estado de cada computador e as ocorrências ainda abertas exige um ponto central de consulta, e não só avisos soltos.",
+    features: [
+      "Painel de monitoramento com laboratórios, computadores e estado de cada máquina (funcionando, em análise, com problema ou inativa)",
+      "Núcleo visual central que resume, em tempo real, quantos computadores estão com problema",
+      "Ocorrências em aberto e histórico, com situação (pendente, em análise) e data de atualização",
+      "Aba de estatísticas dos laboratórios e das ocorrências",
+      "Atualização em tempo real por Socket.IO, com indicador de conexão com o servidor",
+      "Painéis separados para administrador e professor",
+      "Ocorrências classificadas por tipo, severidade e origem, e QR Code por computador",
+    ],
+    statusNote:
+      "Em desenvolvimento ativo: novos recursos ainda serão adicionados. Sistema de uso restrito, sem demonstração pública.",
+  },
+  {
+    slug: "evidence-finder",
+    index: "04",
+    title: "Evidence Finder",
+    eyebrow: "Desktop · Privacidade local",
+    description:
+      "Aplicação desktop para organizar e pesquisar PDFs, imagens, textos e conversas, com referência à fonte e exportação de evidências.",
+    detail:
+      "Processamento local, OCR e busca exata, semântica ou híbrida sobre projetos independentes.",
+    tech: ["Tauri 2", "Rust", "React", "SQLite FTS5", "Tesseract"],
+    status: "Concluído",
+    image:
+      "https://raw.githubusercontent.com/muryllodouglashsoares/evidence-finder/main/docs/screenshots/Dashboard.png",
+    repo: `${github}/evidence-finder`,
+    accent: "white",
+    categories: ["desktop"],
+    problem:
+      "Encontrar uma informação específica em muitas capturas de tela, PDFs e conversas exige abrir arquivo por arquivo, e é difícil provar de onde veio cada trecho.",
+    features: [
+      "Projetos independentes, cada um com pasta, banco SQLite e índice próprios",
+      "Importação de PNG, JPEG, TXT e PDF, com detecção de duplicatas por SHA-256",
+      "Extração de texto e OCR local via Tesseract (instalado à parte)",
+      "Pesquisa exata (SQLite FTS5), por significado (embeddings locais, com modelo instalado pelo usuário) e híbrida",
+      "Exportação dos resultados em relatório PDF e manifest.json, com a fonte verificada por SHA-256",
+    ],
+    statusNote:
+      "Versão 0.1.0, testada em Linux. Sem validação completa no Windows e sem instalador publicado.",
+  },
+  {
+    slug: "gitflow-desktop",
+    index: "05",
+    title: "GitFlow Desktop",
+    eyebrow: "Desktop · Developer tool",
+    description:
+      "Interface desktop para operar repositórios Git locais com branches, revisão de diff, commits seletivos e sincronização segura.",
+    detail:
+      "O núcleo em Rust executa o Git sem shell e confirma os resultados reais antes de reportar sucesso.",
+    tech: ["Tauri", "Rust", "React", "TypeScript", "Git CLI"],
+    status: "Concluído",
+    repo: `${github}/gitflow`,
+    accent: "white",
+    categories: ["desktop"],
+    problem:
+      "Operações do Git pelo terminal exigem comandos precisos, e um descuido pode incluir arquivos indesejados em um commit ou enviar alterações para o destino errado.",
+    features: [
+      "Leitura do repositório: branch, estado, arquivos alterados e diffs, com preparados e não preparados separados",
+      "Listagem, criação e troca de branches, com a troca bloqueada quando há alterações rastreadas",
+      "Commit seletivo: só os arquivos marcados entram, com revisão do diff exato",
+      "Diagnóstico de sincronização e fetch, pull e push com confirmação do destino",
+      "Push sem --force; main e master exigem segunda confirmação, validada também no backend",
+      "Importação de atualização por .zip com prévia, em branch dedicada",
+      "Merge entre branches com prévia, detecção de conflitos e confirmação",
+    ],
+    statusNote:
+      "Sem instalador: o app é executado em modo de desenvolvimento.",
+  },
+  {
+    slug: "remote-phone",
+    index: "06",
+    title: "Remote-Phone",
+    eyebrow: "Automação · Windows e celular",
+    description: "Transforma um celular Android antigo em painel de controle de um notebook Windows pela rede Wi-Fi local.",
+    detail: "Agente em Python no notebook e painel web no celular, sem aplicativo móvel nem nuvem.",
+    tech: ["Python", "FastAPI", "JavaScript", "pytest"],
+    status: "Concluído",
+    image: "https://raw.githubusercontent.com/muryllodouglashsoares/Remote-Phone/main/docs/media/controle-paisagem.png",
+    repo: `${github}/Remote-Phone`,
+    accent: "white",
+    categories: ["desktop", "web"],
+    problem: "Ajustar volume, trocar de música ou abrir os programas de uma aula exige largar o que se está fazendo no teclado.",
+    features: ["Volume, brilho (quando o hardware permite) e controle da mídia em reprodução", "Abertura de aplicativos instalados, atalhos fixos e controle de slides", "Pareamento por QR Code, nome local via mDNS e reconexão automática", "Desligar e reiniciar com confirmação validada no servidor", "Ícone na bandeja do Windows e Pomodoro no celular"],
+    statusNote: "Testes automatizados com pytest e node --test. Integrações com Windows, Android, roteador e instalador não têm validação em ambiente real; as capturas usam serviços simulados.",
+  },
+  {
+    slug: "bus-booking",
+    index: "07",
+    title: "Bus Booking",
+    eyebrow: "Reservas · Web",
+    description: "Rota Certa: plataforma de reserva de assentos em ônibus, com mapa de assentos e painel administrativo.",
+    detail: "Reservas atômicas com transações do Firestore e regras de segurança, sem Cloud Functions.",
+    tech: ["React", "TypeScript", "Firebase", "Three.js", "Vitest"],
+    status: "Concluído",
+    repo: `${github}/Bus-Booking`,
+    demo: "https://bus-booking-4d3.pages.dev/",
+    accent: "white",
+    categories: ["web"],
+    problem: "Reservas simultâneas não podem vender o mesmo assento duas vezes.",
+    features: ["Escolha de assentos no mapa e reserva sem conta de passageiro, limitada a 6 por reserva", "Atomicidade por transações do Firestore, validada pelas regras de segurança", "Painel administrativo para ônibus, motoristas, viagens e reservas", "Página inicial com cena 3D em Three.js", "Testes de reservas, concorrência e acesso não autorizado no Firebase Emulator"],
+    statusNote: "Sem App Check obrigatório nem limitação de taxa: proteção contra abuso é limitada.",
   },
 ]
 
@@ -179,14 +246,14 @@ export const complementaryProjects: ComplementaryProject[] = [
   },
   {
     name: "Savora",
-    kind: "Experiência web",
+    kind: "Landing page · restaurante fictício",
     stack: "React · TanStack Start",
     href: `${github}/savora-landing-page`,
     categories: ["web"],
   },
   {
     name: "FORJA",
-    kind: "Produto conceitual",
+    kind: "Landing page · studio fictício",
     stack: "React · TypeScript · Zod",
     href: `${github}/gym-landing-page`,
     categories: ["web"],
@@ -197,6 +264,27 @@ export const complementaryProjects: ComplementaryProject[] = [
     stack: "Python · LEGO Spike",
     href: `${github}/mini-robotics-competition`,
     categories: ["robotica", "academico"],
+  },
+  {
+    name: "OdontoPrime",
+    kind: "Landing page · clínica fictícia",
+    stack: "React · TanStack Start",
+    href: `${github}/clinica-landing-page`,
+    categories: ["web"],
+  },
+  {
+    name: "PokéExplorer",
+    kind: "Trabalho escolar em equipe · PokéAPI",
+    stack: "JavaScript · HTML · CSS",
+    href: `${github}/Projeto_WEB`,
+    categories: ["web", "academico"],
+  },
+  {
+    name: "Woman Importance",
+    kind: "Jogo top-down",
+    stack: "GameMaker · GML",
+    href: `${github}/gamer-make-project`,
+    categories: ["desktop"],
   },
 ]
 

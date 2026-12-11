@@ -143,7 +143,7 @@ function ProjectShot({
       <span>
         {state === "error"
           ? "Não foi possível carregar a captura"
-          : "Captura real será adicionada"}
+          : "Sem captura publicada"}
       </span>
       <small>O projeto já está disponível no repositório</small>
     </div>
@@ -151,7 +151,7 @@ function ProjectShot({
 
   const content = (
     <>
-      <BrowserChrome title={project.title} />
+      <BrowserChrome title={project.title} label={project.chromeLabel} />
       <div className="pg-media">
         {animated && hasImage ? (
           <m.div className="pg-media-inner" variants={innerVariants} custom={d}>
@@ -346,15 +346,17 @@ export function ProjectPanel({
                 Mais informações
                 <span className="sr-only"> sobre {project.title}</span>
               </button>
-              <ExternalLink
-                href={project.repo}
-                className="button button-secondary pg-btn pg-btn-icon"
-                cursorLabel="Repositório"
-              >
-                <GitBranch size={16} aria-hidden="true" />
-                <span className="pg-btn-label">GitHub</span>
-                <span className="sr-only"> de {project.title}</span>
-              </ExternalLink>
+              {project.repo && (
+                <ExternalLink
+                  href={project.repo}
+                  className="button button-secondary pg-btn pg-btn-icon"
+                  cursorLabel="Repositório"
+                >
+                  <GitBranch size={16} aria-hidden="true" />
+                  <span className="pg-btn-label">GitHub</span>
+                  <span className="sr-only"> de {project.title}</span>
+                </ExternalLink>
+              )}
               {project.demo && project.images.length > 1 && (
                 <button type="button" className="link-button" onClick={openShots}>
                   Ver capturas ({project.images.length})

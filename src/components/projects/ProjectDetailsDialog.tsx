@@ -147,7 +147,7 @@ export function ProjectDetailsDialog({
           <div className="pd-hero" data-has-image={imageOk}>
             {imageOk && cover && (
               <figure className="pd-shot" ref={figureRef}>
-                <BrowserChrome title={project.title} />
+                <BrowserChrome title={project.title} label={project.chromeLabel} />
                 <img
                   src={cover}
                   alt={`Captura real do projeto ${project.title}`}
@@ -170,13 +170,15 @@ export function ProjectDetailsDialog({
                     Demonstração <ArrowUpRight size={16} />
                   </ExternalLink>
                 )}
-                <ExternalLink
-                  href={project.repo}
-                  className="button button-secondary pg-btn"
-                >
-                  <GitBranch size={16} aria-hidden="true" />
-                  GitHub
-                </ExternalLink>
+                {project.repo && (
+                  <ExternalLink
+                    href={project.repo}
+                    className="button button-secondary pg-btn"
+                  >
+                    <GitBranch size={16} aria-hidden="true" />
+                    GitHub
+                  </ExternalLink>
+                )}
               </div>
             </div>
           </div>

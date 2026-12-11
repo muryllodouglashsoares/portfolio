@@ -8,6 +8,7 @@ Coloque as imagens na pasta do projeto correspondente:
 | `evidence-finder/`   | Evidence Finder |
 | `gitflow-desktop/`   | GitFlow Desktop |
 | `tekidu/`            | Tekidu          |
+| `laiser/`            | LaiSER          |
 
 Regras:
 

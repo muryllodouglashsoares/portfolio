@@ -31,15 +31,19 @@ const timeline: readonly TimelineItem[] = [
   [
     "Engenharia",
     "Mais profundidade técnica",
-    "LexContract, Evidence Finder e GitFlow ampliam o trabalho para APIs, bancos relacionais, Rust, testes e CI/CD.",
-    ["lexcontract", "evidence-finder", "gitflow-desktop"],
+    "LexContract, LaiSER, Evidence Finder e GitFlow ampliam o trabalho para APIs, bancos relacionais, tempo real, Rust, testes e CI/CD.",
+    ["lexcontract", "laiser", "evidence-finder", "gitflow-desktop"],
+  ],
+  [
+    "Integração",
+    "Concorrência e automação",
+    "Bus Booking trata reservas simultâneas no Firestore; Remote-Phone liga o celular ao Windows por um agente em Python.",
+    ["bus-booking", "remote-phone"],
   ],
   [
     "Agora",
-    "Próximo passo",
-    "Aprofundando estruturas de dados, arquitetura de software e robótica autônoma.",
-    undefined,
-    true,
+    "Novas aplicações",
+    "Os projetos anteriores estão concluídos, exceto o LaiSER, que segue em desenvolvimento. O foco agora é criar novas aplicações.",
   ],
 ]
 
@@ -52,7 +56,7 @@ const timeline: readonly TimelineItem[] = [
  * dados reais desses projetos (resumo, estado, tecnologias). Um marco aberto
  * por vez; clicar de novo ou Escape fecha. Sem projetos relacionados, o marco
  * é só leitura. O marco que abre recebe um anel breve. O ícone de robótica
- * aparece apenas no marco que fala de robótica ("Agora").
+ * aparece apenas em marcos marcados com `robotics`.
  */
 export function Timeline() {
   const [open, setOpen] = useState<number | null>(null)
