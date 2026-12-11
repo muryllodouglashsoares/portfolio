@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react"
 import { REDUCED_QUERY } from "../motion/prefs"
+import { MD_ACCENT, MD_BOUNDS, MD_D, MD_M } from "./brand/mdGeometry"
 
 /**
  * Matriz de pontos do encerramento (Canvas).
  *
  * A matriz é o pano de fundo do Contato e tem duas funções, nenhuma decorativa
  * por si só:
- *  1. Revela a marca do portfólio. Os pontos que formam o "M" (a mesma letra do
- *     logotipo) acendem em vermelho, em uma varredura única da esquerda para a
+ *  1. Revela a marca do portfólio. Os pontos que formam o monograma MD (o mesmo
+ *     do logotipo) acendem em vermelho, em uma varredura única da esquerda para a
  *     direita, quando o título entra na tela (`revealed`).
  *  2. Responde ao cursor: perto dele os pontos crescem, acendem e recuam alguns
  *     pixels, como uma lente. Só com mouse; o toque não recebe lente.
@@ -24,7 +25,7 @@ import { REDUCED_QUERY } from "../motion/prefs"
 type Dot = {
   x: number
   y: number
-  /** 0 … 1: o quanto o ponto pertence ao "M". */
+  /** 0 … 1: o quanto o ponto pertence ao monograma. */
   glyph: number
   /** 0 … 1: quando, na varredura, o ponto acende. */
   delay: number
@@ -78,7 +79,7 @@ export function ContactDotMatrix({ revealed }: { revealed: boolean }) {
     let visible = false
     let disposed = false
 
-    /** Posiciona os pontos e descobre quais formam o "M" amostrando a própria letra. */
+    /** Posiciona os pontos e descobre quais formam o MD amostrando o próprio traçado. */
     const build = () => {
       const rect = host.getBoundingClientRect()
       width = Math.max(1, rect.width)
@@ -94,37 +95,46 @@ export function ContactDotMatrix({ revealed }: { revealed: boolean }) {
       const offsetX = (width - (cols - 1) * gap) / 2
       const offsetY = (height - (rows - 1) * gap) / 2
 
-      // A letra é desenhada em uma tela minúscula (1 px = 1 ponto) e lida de volta.
+      // O monograma é desenhado em uma tela minúscula (1 px = 1 ponto) e lida de volta.
       const probe = document.createElement("canvas")
-      probe.width = cols
-      probe.height = rows
+      // Grade com o dobro de resolução: as diagonais e vãos do MD precisam dela.
+      const fineCols = cols * 2 - 1
+      const fineRows = rows * 2 - 1
+      probe.width = fineCols
+      probe.height = fineRows
       const probeCtx = probe.getContext("2d", { willReadFrequently: true })
-      const glyph = new Uint8ClampedArray(cols * rows)
+      const glyph = new Uint8ClampedArray(fineCols * fineRows)
       const narrow = width < 768
-      const centerCol = (narrow ? 0.72 : 0.87) * cols
       const centerRow = (narrow ? 0.3 : 0.34) * rows
       if (probeCtx) {
-        // A altura da letra maiúscula é ~0,72 do tamanho da fonte.
-        const capHeight = Math.min((narrow ? 0.3 : 0.36) * rows, (narrow ? 0.62 : 0.2) * cols)
-        probeCtx.font = `800 ${capHeight / 0.72}px ${getComputedStyle(canvas).fontFamily}`
-        probeCtx.textAlign = "center"
-        probeCtx.textBaseline = "alphabetic"
+        const markWidth = (narrow ? 0.62 : 0.22) * cols
+        const scale = markWidth / MD_BOUNDS.width
+        probeCtx.scale(2, 2)
+        probeCtx.translate(
+          cols - 1 - markWidth,
+          centerRow - (MD_BOUNDS.height * scale) / 2,
+        )
+        probeCtx.scale(scale, scale)
+        probeCtx.translate(-MD_BOUNDS.x, -MD_BOUNDS.y)
         probeCtx.fillStyle = "#fff"
-        probeCtx.fillText("M", centerCol, centerRow + capHeight / 2)
-        const pixels = probeCtx.getImageData(0, 0, cols, rows).data
+        probeCtx.fill(new Path2D(MD_M + MD_D + MD_ACCENT))
+        const pixels = probeCtx.getImageData(0, 0, fineCols, fineRows).data
         for (let i = 0; i < glyph.length; i++) glyph[i] = pixels[i * 4 + 3]
       }
 
       dots = []
-      for (let row = 0; row < rows; row++) {
-        for (let col = 0; col < cols; col++) {
-          const g = glyph[row * cols + col] / 255
+      for (let row = 0; row < fineRows; row++) {
+        for (let col = 0; col < fineCols; col++) {
+          const g = glyph[row * fineCols + col] / 255
+          // Pontos intermediários só existem dentro do monograma.
+          const base = row % 2 === 0 && col % 2 === 0
+          if (!base && g < 0.5) continue
           dots.push({
-            x: offsetX + col * gap,
-            y: offsetY + row * gap,
-            glyph: g < 0.25 ? 0 : g,
+            x: offsetX + (col / 2) * gap,
+            y: offsetY + (row / 2) * gap,
+            glyph: g < 0.5 ? 0 : g,
             // varredura: da esquerda para a direita, com leve inclinação vertical
-            delay: (col / cols) * 0.7 + (row / rows) * 0.3,
+            delay: (col / fineCols) * 0.7 + (row / fineRows) * 0.3,
           })
         }
       }
@@ -146,7 +156,7 @@ export function ContactDotMatrix({ revealed }: { revealed: boolean }) {
       }
       ctx.fill()
 
-      // 2) "M" e pontos sob a lente, um a um (poucos)
+      // 2) Monograma e pontos sob a lente, um a um (poucos)
       for (const dot of dots) {
         const lit = dot.glyph > 0 ? dot.glyph * smoothstep(dot.delay, dot.delay + 0.3, reveal) : 0
         let f = 0
@@ -213,14 +223,6 @@ export function ContactDotMatrix({ revealed }: { revealed: boolean }) {
 
     build()
     draw()
-    // As fontes alteram a letra amostrada: refaz quando carregarem.
-    document.fonts?.ready.then(() => {
-      if (disposed) return
-      build()
-      draw()
-      kick()
-    })
-
     const resize = new ResizeObserver(() => {
       build()
       draw()

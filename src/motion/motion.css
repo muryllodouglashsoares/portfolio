@@ -226,10 +226,11 @@ html[data-effects="reduced"] .hero-scroll i { display: none; }
    useScrollDepth). Ficam atrás do texto e não carregam informação. */
 .about-deco { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .about-deco-glyph {
-  position: absolute; right: -1vw; top: 16%; color: transparent; -webkit-text-stroke: 1px rgb(255 255 255 / .06);
-  font: 400 clamp(260px, 38vw, 560px) / 1 "Hero Anton", Impact, "Arial Narrow", sans-serif; user-select: none;
+  position: absolute; right: -4vw; top: 20%; width: clamp(340px, 52vw, 760px); height: auto; overflow: visible;
+  fill: none; stroke: rgb(255 255 255 / .06); stroke-width: 1px;
   transform: translate3d(0, calc(var(--sp, 0) * -48px * var(--mi)), 0);
 }
+.about-deco-glyph path { vector-effect: non-scaling-stroke; }
 .about-deco-glow {
   position: absolute; right: 4%; top: 28%; width: 46vw; aspect-ratio: 1; border-radius: 50%;
   background: radial-gradient(closest-side, rgb(var(--red-deep-rgb) / .1), transparent);

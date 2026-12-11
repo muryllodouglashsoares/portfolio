@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react"
 import { ArrowUp, ArrowUpRight, Code2, Menu, X } from "lucide-react"
 import { LazyMotion, MotionConfig, domAnimation } from "motion/react"
+import { BrandMark } from "./components/brand/BrandMark"
+import {
+  MD_ACCENT,
+  MD_BOUNDS,
+  MD_D,
+  MD_M,
+} from "./components/brand/mdGeometry"
 import { ContactSection } from "./components/ContactSection"
 import { ExternalLink } from "./components/ExternalLink"
 import { GithubMark } from "./components/GithubMark"
@@ -204,9 +211,12 @@ export default function App() {
             Pular para o conteúdo
           </a>
           <header className="navbar">
-            <a href="#inicio" className="brand" aria-label="Muryllo, início">
-              <span className="brand-mark">M</span>
-              <span>muryllo.dev</span>
+            <a
+              href="#inicio"
+              className="brand"
+              aria-label="Muryllo Douglas, início"
+            >
+              <BrandMark />
             </a>
             <nav className="desktop-nav" aria-label="Navegação principal">
               {links.map(([label, href]) => (
@@ -280,7 +290,12 @@ export default function App() {
               {/* Camadas decorativas: movem-se em velocidades diferentes na rolagem. */}
               <div className="about-deco" aria-hidden="true">
                 <span className="about-deco-glow" />
-                <span className="about-deco-glyph">M</span>
+                <svg
+                  className="about-deco-glyph"
+                  viewBox={`${MD_BOUNDS.x} ${MD_BOUNDS.y} ${MD_BOUNDS.width} ${MD_BOUNDS.height}`}
+                >
+                  <path d={MD_M + MD_D + MD_ACCENT} />
+                </svg>
               </div>
               <div className="container">
                 <SectionHeading

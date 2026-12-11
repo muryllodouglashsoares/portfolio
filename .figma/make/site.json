@@ -1,5 +1,8 @@
 {
   "description": "A polished developer portfolio showcases software projects, technical skills, education, and experience to help recruiters and clients assess the creator’s work.",
+  "icons": {
+    "icon": "/favicon.svg?v=md"
+  },
   "robots": {
     "index": false
   },

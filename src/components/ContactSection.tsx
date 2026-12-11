@@ -2,6 +2,7 @@ import { useRef } from "react"
 import { ArrowUp, ArrowUpRight, BriefcaseBusiness, GitBranch, Mail } from "lucide-react"
 import { m, useInView, type Variants } from "motion/react"
 import { scrollToY } from "../motion/smoothScroll"
+import { BrandMark } from "./brand/BrandMark"
 import { ContactButton } from "./ContactButton"
 import { ContactDotMatrix } from "./ContactDotMatrix"
 import { CopyEmailButton } from "./CopyEmailButton"
@@ -129,9 +130,8 @@ export function ContactSection({
 
       <footer className="closing-footer" role="contentinfo">
         <div className="container closing-footer-inner">
-          <a href="#inicio" className="brand" aria-label="Muryllo, voltar ao início">
-            <span className="brand-mark">M</span>
-            <span>muryllo.dev</span>
+          <a href="#inicio" className="brand" aria-label="Muryllo Douglas, voltar ao início">
+            <BrandMark size={24} />
           </a>
           <p>Projetado e desenvolvido com atenção aos detalhes.</p>
           <nav className="closing-footer-links" aria-label="Redes">
