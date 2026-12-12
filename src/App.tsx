@@ -8,7 +8,7 @@ import {
   MD_D,
   MD_M,
 } from "./components/brand/mdGeometry"
-import aboutPhoto from "@/assets/muryllo-hero-editorial-820.webp"
+import aboutPhoto from "@/assets/about-portrait.webp"
 import { CircularCounter } from "./components/CircularCounter"
 import { ContactSection } from "./components/ContactSection"
 import { ExternalLink } from "./components/ExternalLink"
