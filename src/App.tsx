@@ -33,11 +33,10 @@ import { SectionSeam } from "./components/SectionSeam"
 import { StackExplorer } from "./components/StackExplorer"
 import { TechMarquee } from "./components/TechMarquee"
 import { Thread } from "./components/Thread"
-import { Timeline } from "./components/Timeline"
+import { JourneyTimeline } from "./components/JourneyTimeline"
 import { useEffectsPreference } from "./hooks/useEffectsPreference"
 import { useScrollReveal } from "./hooks/useScrollReveal"
 import { usePageExperience } from "./hooks/usePageExperience"
-import { useTimelineTrail } from "./hooks/useTimelineTrail"
 import { scrollToY, useSmoothScroll } from "./motion/smoothScroll"
 import { useScrollDepth } from "./motion/useScrollDepth"
 import { useSectionSeams } from "./motion/useSectionSeams"
@@ -124,7 +123,6 @@ export default function App() {
   useSmoothScroll()
   useEffectsPreference()
   useScrollReveal()
-  useTimelineTrail()
   useScrollDepth()
   useSectionSeams()
 
@@ -510,39 +508,8 @@ export default function App() {
                   intro="Uma trajetória guiada pela curiosidade, pela prática e pelo aumento progressivo da complexidade."
                 />
 
-                {/* Seção 6 do spec: esfera central, linha horizontal com pontos e dois eixos reais */}
-                <div className="journey-bridge reveal-item">
-                  <div className="journey-bridge-halo journey-bridge-halo-a" aria-hidden="true" />
-                  <div className="journey-bridge-halo journey-bridge-halo-b" aria-hidden="true" />
-                  <div className="journey-side journey-side-left">
-                    <h3>Formação</h3>
-                    <p>Ensino Médio Integrado ao Técnico em Informática · IFPB Itaporanga</p>
-                  </div>
-                  <div className="journey-center" aria-hidden="true">
-                    <span className="journey-center-sphere" />
-                    <span className="journey-center-axis">
-                      <i />
-                      <b />
-                      <i />
-                    </span>
-                  </div>
-                  <div className="journey-side journey-side-right">
-                    <h3>Conquistas</h3>
-                    <p>
-                      Mini Olimpíada de Robótica &amp;{" "}
-                      {featuredProjects.length + complementaryProjects.length} projetos reais
-                      publicados
-                    </p>
-                  </div>
-                </div>
+                <JourneyTimeline />
 
-                <div className="timeline">
-                  <Timeline />
-                  <div className="timeline-track" aria-hidden="true">
-                    <span className="timeline-trail" />
-                    <span className="timeline-orb" />
-                  </div>
-                </div>
                 <div className="robotics-note reveal-item" id="robotica">
                   <div className="robotics-icon">
                     <Code2 />

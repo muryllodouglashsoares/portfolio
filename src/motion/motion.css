@@ -254,46 +254,8 @@ html[data-effects="reduced"] .hero-scroll i { display: none; }
    FASE 4 — Engenharia e Trajetória
    ═══════════════════════════════════════════════════════════════════════════ */
 
-/* 4.4 / 4.5  Marcos e cartões da Trajetória.
-   O "cartão" é uma superfície atrás do texto (pseudo-elemento) que se levanta
-   no hover/foco/abertura, sem mudar o layout. */
-.timeline-copy { position: relative; isolation: isolate; }
-.timeline-copy::before {
-  content: ""; position: absolute; z-index: -1; inset: -14px -12px -14px -12px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--surface); box-shadow: 0 18px 40px rgba(0, 0, 0, .35); opacity: 0; transform: translate3d(0, calc(6px * var(--mi)), 0);
-  transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); pointer-events: none;
-}
-.timeline-item:hover .timeline-copy::before, .timeline-item:focus-within .timeline-copy::before, .timeline-item[data-open="true"] .timeline-copy::before { opacity: 1; transform: none; }
-.timeline-item[data-open="true"] .timeline-copy::before { border-color: var(--red-line); }
-
-.timeline-toggle {
-  display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer;
-  text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: text-decoration-color var(--dur-fast);
-}
-.timeline-toggle:hover, .timeline-toggle:focus-visible { text-decoration-color: var(--red); }
-.timeline-toggle svg { display: inline-block; margin-left: 6px; vertical-align: -2px; color: var(--red-soft); transition: transform var(--dur-base) var(--ease-out); }
-.timeline-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.timeline-more { display: grid; gap: 16px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); animation: timeline-more-in var(--dur-base) var(--ease-out) both; }
-.timeline-more[hidden] { display: none; }
-@keyframes timeline-more-in { from { opacity: 0; transform: translate3d(0, calc(-6px * var(--mi)), 0); } }
-.timeline-project strong { display: block; color: var(--text); font-size: 13px; }
-.timeline-project small { display: block; margin-top: 2px; color: var(--red-soft); font: 10px var(--mono); letter-spacing: .05em; text-transform: uppercase; }
-.timeline-project p { margin: 8px 0 0; }
-.timeline-project ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
-.timeline-project li { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); font: 10px var(--mono); }
-.timeline-close { justify-self: start; padding: 6px 0; border: 0; background: none; color: var(--muted); font: 11px var(--mono); letter-spacing: .04em; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
-.timeline-close:hover { color: var(--text); }
-.timeline-bot { display: inline-flex; align-items: center; gap: 7px; margin-top: 12px; color: var(--red-soft); font: 11px var(--mono); letter-spacing: .04em; text-decoration: underline; text-decoration-color: rgb(var(--red-rgb) / .45); text-underline-offset: 4px; }
-.timeline-bot:hover { color: var(--text); }
-
-/* resposta breve ao abrir um marco: anel que se expande uma vez */
-.timeline-item .timeline-marker span { position: relative; }
-.timeline-item[data-pulse="true"] .timeline-marker span::after {
-  content: ""; position: absolute; inset: -1px; border: 1px solid var(--red); border-radius: 50%; pointer-events: none;
-  animation: marker-ring 700ms var(--ease-out) 1 both;
-}
-@keyframes marker-ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.2); } }
-@media (max-width: 899px) { .timeline-copy::before { inset: -10px -8px; } }
+/* 4.4 / 4.5  A Trajetória agora é a linha do tempo interativa (JourneyTimeline):
+   seus estilos e transições vivem em index.css (bloco "Trajetória"). */
 
 
 /* ═══════════════════════════════════════════════════════════════════════════
