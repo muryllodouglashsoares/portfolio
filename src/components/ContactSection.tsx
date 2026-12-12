@@ -1,13 +1,11 @@
-import { useId, useRef } from "react"
-import { ArrowUp, ArrowUpRight, BriefcaseBusiness, GitBranch, Mail } from "lucide-react"
-import { m, useInView, type Variants } from "motion/react"
+import { useId } from "react"
+import { ArrowUp, ArrowUpRight } from "lucide-react"
+import { m, type Variants } from "motion/react"
 import { scrollToY } from "../motion/smoothScroll"
 import { BrandMark } from "./brand/BrandMark"
 import { ContactButton } from "./ContactButton"
-import { ContactDotMatrix } from "./ContactDotMatrix"
 import { CopyEmailButton } from "./CopyEmailButton"
 import { ExternalLink } from "./ExternalLink"
-import { GithubMark } from "./GithubMark"
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const
 
@@ -18,10 +16,6 @@ const stage: Variants = {
 const lineRise: Variants = {
   hidden: { y: "108%" },
   shown: { y: "0%", transition: { duration: 0.9, ease: EASE_OUT } },
-}
-const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT } },
 }
 
 /**
@@ -38,12 +32,11 @@ export function ContactSection({
   linkedin: string
 }) {
   const ringId = useId()
-  const sectionRef = useRef<HTMLElement>(null)
-  const revealed = useInView(sectionRef, { once: true, amount: 0.25 })
+  const [emailUser, emailDomain] = email.split("@")
   const year = new Date().getFullYear()
 
   return (
-    <section id="contato" className="closing" ref={sectionRef} aria-labelledby="closing-title">
+    <section id="contato" className="closing" aria-labelledby="closing-title">
       {/* Seção 14: CTA gigante sobre fundo branco com anel de texto circular girando atrás */}
       <div className="cta-band surface-light">
         <div className="cta-ring-wrap" aria-hidden="true">
@@ -91,123 +84,68 @@ export function ContactSection({
         <span className="cta-semicircle" aria-hidden="true" />
       </div>
 
-      {/* Seção 15: "Fale comigo" sobre preto com esfera gradiente, linhas topográficas e links reais */}
+      {/* Seção 15: encerramento editorial — contato e rodapé */}
       <div className="connect-stage surface-dark">
-        <div className="closing-field" aria-hidden="true">
-          <ContactDotMatrix revealed={revealed} />
-        </div>
+        <div className="container">
+          <div className="connect-top">
+            <span className="section-label">
+              <span />
+              05 / Contato
+            </span>
+            <p className="connect-availability">
+              <i aria-hidden="true" />
+              Disponível para oportunidades
+            </p>
+          </div>
 
-        <svg
-          className="connect-topo-bg"
-          viewBox="0 0 1440 720"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            className="connect-topo-red"
-            d="M460 -20 C 660 120, 560 320, 860 280 C 1120 240, 1260 60, 1480 180"
-          />
-          <path
-            className="connect-topo-red"
-            d="M420 120 C 680 260, 620 440, 940 390 C 1180 350, 1280 200, 1480 310"
-          />
-          <ellipse className="connect-ellipse" cx="1020" cy="690" rx="340" ry="78" />
-          <ellipse className="connect-ellipse" cx="1050" cy="705" rx="280" ry="64" />
-        </svg>
+          <div className="connect-main">
+            <div className="connect-message">
+              <h3 className="connect-heading display-giant">
+                Fale comigo<span>.</span>
+              </h3>
+              <p>
+                Estou aberto a oportunidades na área de tecnologia, especialmente estágio e
+                posições iniciais.
+              </p>
+            </div>
 
-        <div className="container connect-grid">
-          <div className="connect-sphere-col">
-            <div className="connect-sphere-wrap">
-              <span className="connect-orb connect-orb-sm" aria-hidden="true" />
-              <span className="connect-orb connect-orb-md" aria-hidden="true" />
-              <span className="connect-orb connect-orb-lg" aria-hidden="true" />
-              <div className="connect-sphere">
-                <span className="section-label connect-label">
-                  <span />
-                  05 / Contato
-                </span>
-                <h3 className="connect-heading display-giant">
-                  Fale
-                  <br />
-                  comigo
-                </h3>
+            <div className="connect-contact">
+              <p className="connect-kicker">Vamos conversar?</p>
+              <ContactButton email={email} />
+              <div className="connect-email">
+                <a href={`mailto:${email}`}>
+                  {emailUser}
+                  <wbr />@{emailDomain}
+                </a>
+                <CopyEmailButton email={email} />
               </div>
             </div>
           </div>
-
-          <m.div
-            className="connect-links-col"
-            variants={stage}
-            initial="hidden"
-            whileInView="shown"
-            viewport={{ once: true, amount: 0.25 }}
-          >
-            <m.p className="connect-ask" variants={fadeUp}>
-              Busco minha primeira oportunidade na área de TI — estágio ou posição inicial. Se o
-              meu trabalho combina com o que você procura, vamos conversar.
-            </m.p>
-
-            <m.div className="closing-cta" variants={fadeUp}>
-              <ContactButton email={email} />
-              <span className="closing-status">
-                <i aria-hidden="true" />
-                Aberto a estágio e posição inicial
-              </span>
-            </m.div>
-
-            <div className="closing-links">
-              <m.div className="closing-email" variants={fadeUp}>
-                <a href={`mailto:${email}`}>
-                  <span className="closing-link-label">
-                    <Mail aria-hidden="true" />
-                    Contato direto
-                  </span>
-                  <strong>{email}</strong>
-                </a>
-                <CopyEmailButton email={email} />
-              </m.div>
-
-              <m.div className="closing-social" variants={fadeUp}>
-                <ExternalLink href={github} cursorLabel="Visitar">
-                  <span>
-                    <GitBranch aria-hidden="true" />
-                    GitHub
-                  </span>
-                  <ArrowUpRight aria-hidden="true" />
-                </ExternalLink>
-                <ExternalLink href={linkedin} cursorLabel="Visitar">
-                  <span>
-                    <BriefcaseBusiness aria-hidden="true" />
-                    LinkedIn
-                  </span>
-                  <ArrowUpRight aria-hidden="true" />
-                </ExternalLink>
-              </m.div>
-            </div>
-          </m.div>
         </div>
 
         <footer className="closing-footer" role="contentinfo">
           <div className="container closing-footer-inner">
-            <a href="#inicio" className="brand" aria-label="Muryllo Douglas, voltar ao início">
-              <BrandMark size={24} />
-            </a>
-            <p>Projetado e desenvolvido com atenção aos detalhes.</p>
-            <nav className="closing-footer-links" aria-label="Redes">
-              <ExternalLink href={github} className="icon-link" cursorLabel="Visitar">
-                <GithubMark size={18} />
-                <span className="sr-only">GitHub</span>
-              </ExternalLink>
-              <ExternalLink href={linkedin} className="icon-link" cursorLabel="Visitar">
-                <BriefcaseBusiness size={18} aria-hidden="true" />
-                <span className="sr-only">LinkedIn</span>
-              </ExternalLink>
-            </nav>
-            <span className="closing-copy">© {year} Muryllo Douglas</span>
-            <button type="button" className="closing-top" onClick={() => scrollToY(0)}>
-              Voltar ao topo
-              <ArrowUp aria-hidden="true" />
-            </button>
+            <div className="closing-signature">
+              <a href="#inicio" className="brand" aria-label="Muryllo Douglas, voltar ao início">
+                <BrandMark size={28} />
+              </a>
+              <p>Projetado e desenvolvido com atenção aos detalhes.</p>
+            </div>
+            <div className="closing-meta">
+              <nav className="closing-footer-links" aria-label="Redes">
+                <ExternalLink href={github} cursorLabel="Visitar">
+                  GitHub <ArrowUpRight size={14} aria-hidden="true" />
+                </ExternalLink>
+                <ExternalLink href={linkedin} cursorLabel="Visitar">
+                  LinkedIn <ArrowUpRight size={14} aria-hidden="true" />
+                </ExternalLink>
+              </nav>
+              <span className="closing-copy">© {year} Muryllo Douglas</span>
+              <button type="button" className="closing-top" onClick={() => scrollToY(0)}>
+                Voltar ao topo
+                <ArrowUp aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </footer>
       </div>

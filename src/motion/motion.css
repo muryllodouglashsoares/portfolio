@@ -104,28 +104,6 @@ html { scrollbar-gutter: stable; }
 .thread-stop[data-on="true"] circle { transform: scale(1); }
 .thread-stop[data-on="true"] line { opacity: .55; }
 
-/* 5.1  Convergência: o ramo final fecha no botão principal, uma única vez. */
-.thread [data-seg="hook"] { stroke-dashoffset: var(--thread-hook, 0px); transition: stroke-dashoffset var(--dur-cine) var(--ease-io) 200ms; }
-.thread[data-converged="true"] [data-seg="hook"] { stroke-dashoffset: 0; }
-.thread [data-seg="pulse"] { stroke: var(--red-soft); stroke-width: 2; stroke-dasharray: 70px var(--thread-len, 0px); stroke-dashoffset: 70px; opacity: 0; }
-.thread[data-converged="true"] [data-seg="pulse"] { animation: thread-pulse 1400ms var(--ease-io) 1 both; }
-.thread-focus { opacity: 0; transition: opacity var(--dur-base) var(--ease-out) 1000ms; }
-.thread[data-converged="true"] .thread-focus { opacity: 1; }
-.thread-focus-dot { fill: var(--red); }
-.thread-focus-ring { fill: none; stroke: var(--red); stroke-width: 1; transform-box: fill-box; transform-origin: center; opacity: 0; }
-.thread[data-converged="true"] .thread-focus-ring { animation: thread-ring 1300ms var(--ease-out) 1100ms 1 both; }
-@keyframes thread-pulse {
-  0%   { opacity: 0;  stroke-dashoffset: 70px; }
-  10%  { opacity: .9; }
-  90%  { opacity: .9; }
-  100% { opacity: 0;  stroke-dashoffset: calc(var(--thread-len, 0px) * -1); }
-}
-@keyframes thread-ring {
-  from { opacity: .8; transform: scale(1); }
-  to   { opacity: 0;  transform: scale(4.5); }
-}
-.thread[data-static="true"] [data-seg="pulse"], .thread[data-static="true"] .thread-focus-ring { display: none; }
-
 /* ── B  Textura cinematográfica ──────────────────────────────────────────────
    Granulação fina, estática: um ladrilho SVG de 160px (rasterizado uma vez,
    sem JavaScript e sem filtro em tela cheia), a 5% de opacidade. Fica abaixo
@@ -320,7 +298,7 @@ html[data-effects="reduced"] .hero-scroll i { display: none; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    FASE 5 — Acabamento do contato
-   O encerramento (título, links, rodapé, luz) vive em closing.css. Aqui ficam
+   O encerramento (título, contato, rodapé) vive em closing.css. Aqui ficam
    só os controles que ele reaproveita: voltar ao topo e copiar e-mail.
    ═══════════════════════════════════════════════════════════════════════════ */
 

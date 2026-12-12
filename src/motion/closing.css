@@ -1,16 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   Encerramento — contato e rodapé na mesma cena (ContactSection.tsx)
-
-   Estrutura de camadas, de trás para frente:
-     .closing-field   matriz de pontos (Canvas) — ContactDotMatrix.tsx
-     ::before         luz vermelha baixa, à esquerda (sobe quando a linha
-                      condutora chega ao botão: html[data-converged])
-     ::after          horizonte: filete que se dissolve nas pontas
-     .closing-inner   título, convite, ações e links (o conteúdo manda)
-     .closing-footer  rodapé, dentro da seção: sem corte entre os dois
-
-   A entrada do texto é do Motion (ContactSection.tsx). Aqui: layout, luz,
-   estados de hover/foco e movimento reduzido. Só transform e opacity animam.
+   Encerramento — faixa branca de chamada, contato e rodapé (ContactSection.tsx)
+   A entrada do título branco é do Motion; o contato e o rodapé são estáticos.
    ═══════════════════════════════════════════════════════════════════════════ */
 
 .closing {
@@ -83,258 +73,108 @@
   pointer-events: none;
 }
 
-/* ── Seção 15: Connect With Me (Fale comigo) ── */
-.connect-stage {
-  position: relative;
-  isolation: isolate;
-  padding-top: clamp(72px, 10vh, 120px);
-  overflow: clip;
-}
-.connect-topo-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  pointer-events: none;
-}
-.connect-topo-red {
-  fill: none;
-  stroke: rgb(var(--red-rgb) / .38);
-  stroke-width: 1.4;
-}
-.connect-ellipse {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.32);
-  stroke-width: 1.2;
-}
-
-.connect-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(260px, 0.95fr) minmax(0, 1.05fr);
-  align-items: center;
-  gap: clamp(36px, 6vw, 88px);
-}
-.connect-sphere-wrap {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: min(100%, 410px);
-  aspect-ratio: 1;
-  margin-inline: auto;
-}
-.connect-sphere {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 14px;
-  width: 100%;
-  height: 100%;
-  padding: clamp(28px, 5vw, 56px);
-  border-radius: 50%;
-  background: var(--grad-sphere);
-}
-.connect-label { color: rgba(255, 255, 255, 0.9); }
-.connect-label > span { background: #ffffff; }
-.connect-heading {
-  margin: 0;
-  font-size: clamp(40px, 5.2vw, 70px);
-  line-height: 0.96;
-  color: #ffffff;
-}
-.connect-orb {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.connect-orb-sm {
-  left: -4%;
-  top: 22%;
-  width: 24px;
-  aspect-ratio: 1;
-  background: var(--red-soft);
-  z-index: 3;
-}
-.connect-orb-md {
-  left: -6%;
-  top: 46%;
-  width: 64px;
-  aspect-ratio: 1;
-  background: var(--violet);
-  z-index: 3;
-}
-.connect-orb-lg {
-  left: -10%;
-  bottom: -6%;
-  width: 160px;
-  aspect-ratio: 1;
-  background: radial-gradient(circle at 35% 30%, var(--magenta), var(--violet));
-  z-index: 1;
-}
-
-.connect-links-col {
-  display: grid;
-  gap: 24px;
-}
-.connect-ask {
-  max-width: 48ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 16px;
-  line-height: 1.75;
-}
-
-/* Mantém compatibilidade com a cena original */
-.closing::after { display: none; }
-.closing::before { display: none; }
-
-/* ── Campo de pontos ─────────────────────────────────────────────────────── */
-.closing-field {
-  position: absolute; z-index: -1; inset: 0; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 68%, transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, #000 24%, #000 68%, transparent 100%);
-}
-/* O texto fica à esquerda: a matriz recua ali e a marca (M) aparece à direita. */
-.closing-field::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, var(--bg) 0, rgb(8 8 8 / 0) 62%);
-  opacity: .72;
-}
-.contact-field { display: block; width: 100%; height: 100%; font-family: var(--sans); }
-
-/* ── Conteúdo ────────────────────────────────────────────────────────────── */
-.closing-inner { position: relative; }
-.closing-label { margin-bottom: clamp(22px, 3.2vh, 34px); }
-
-.closing-title {
-  margin: 0; font-size: clamp(40px, 10vw, 150px); line-height: .96; letter-spacing: -.065em; font-weight: 700;
-}
-/* Janela da máscara: a linha sobe de baixo para dentro dela. O respiro vertical
-   preserva as hastes (g, p) e é compensado pela margem negativa. */
 .closing-line { display: block; overflow: hidden; padding-block: .06em .12em; margin-block: -.06em -.12em; }
 .closing-line > span { display: block; will-change: transform; }
-.closing-title em { position: relative; color: var(--red); font-style: normal; }
 
-.closing-body {
-  position: relative; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
-  gap: clamp(44px, 8vw, 128px); margin-top: clamp(52px, 9vh, 96px); padding-top: clamp(32px, 5vh, 48px);
-}
-.closing-rule {
-  position: absolute; top: 0; left: 0; right: 0; height: 1px; transform-origin: left; pointer-events: none;
-  background: linear-gradient(90deg, var(--red) 0, var(--red) 96px, var(--line-strong) 96px, transparent 100%);
-}
+/* ── Seção 15: encerramento editorial (contato) ──────────────────────────── */
+.connect-stage { padding-top: clamp(48px, 7vh, 72px); }
 
-.closing-ask p { max-width: 46ch; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; }
-.closing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 28px; margin-top: 32px; }
+.connect-top {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  padding-bottom: 20px; border-bottom: 1px solid var(--line-strong);
+}
+.connect-top .section-label { color: var(--text); }
+.connect-availability {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0; color: var(--dim);
+  font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+.connect-availability i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--red); }
 
-/* Disponibilidade: o texto repete o que a frase já diz. O ponto pulsa devagar
-   três vezes e para (movimento reduzido: parado). */
-.closing-status { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font: 12px/1.4 var(--mono); }
-.closing-status i { position: relative; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
-.closing-status i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px solid var(--red); opacity: 0; animation: status-ring 3200ms var(--ease-out) 1800ms 3 both; }
-@keyframes status-ring { 0% { opacity: .7; transform: scale(1); } 100% { opacity: 0; transform: scale(3.2); } }
+.connect-main {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); align-items: end;
+  gap: clamp(40px, 6vw, 96px); padding-block: clamp(48px, 9vh, 80px);
+}
+.connect-message, .connect-contact { container-type: inline-size; }
+.connect-heading { margin: 0; color: var(--text); font-size: clamp(44px, 16cqi, 112px); line-height: 1; }
+.connect-heading span { color: var(--red); }
+.connect-message p { max-width: 44ch; margin: 24px 0 0; color: var(--muted); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.65; }
 
-/* ── Links ───────────────────────────────────────────────────────────────── */
-.closing-links { display: grid; align-content: start; gap: 8px; }
+.connect-kicker { margin: 0 0 20px; color: var(--dim); font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.connect-contact .contact-button { min-height: 52px; padding-inline: 24px; box-shadow: none; font-size: 14px; }
 
-/* E-mail em destaque: é o contato mais direto, então ganha escala e um filete. */
-.closing-email { display: flex; align-items: center; gap: 12px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
-.closing-email > a {
-  position: relative; display: grid; flex: 1; gap: 8px; min-width: 0; padding: 6px 0 6px 18px; color: var(--text); text-decoration: none;
-  box-shadow: inset 2px 0 0 var(--red);
+.connect-email {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin-top: 28px; padding-bottom: 8px; border-bottom: 1px solid var(--line-strong);
 }
-.closing-link-label { display: inline-flex; align-items: center; gap: 8px; color: var(--dim); font: 11px var(--mono); letter-spacing: .04em; }
-.closing-link-label svg { width: 14px; height: 14px; color: var(--red-soft); }
-.closing-email strong { font-size: clamp(17px, 2vw, 26px); font-weight: 600; letter-spacing: -.03em; overflow-wrap: anywhere; }
-.closing-email > a::after {
-  content: ""; position: absolute; left: 18px; right: 0; bottom: 0; height: 1px; background: var(--red);
-  transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out); pointer-events: none;
+.connect-email > a {
+  position: relative; display: flex; flex-wrap: wrap; align-items: center; align-content: center; min-width: 0; min-height: 44px;
+  color: var(--text); font-size: clamp(13px, calc((100cqi - 56px) / 17.6), 22px); font-weight: 600;
+  letter-spacing: -.02em; overflow-wrap: anywhere; text-decoration: none;
 }
-.closing-email > a:focus-visible::after { transform: scaleX(1); }
+.connect-email > a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -9px; height: 1px; background: var(--red);
+  transform: scaleX(0); transform-origin: left; transition: transform var(--dur-base) var(--ease-out);
+}
+.connect-email > a:focus-visible::after { transform: scaleX(1); }
 
-.closing-social { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
-.closing-social > a {
-  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding-block: 20px; border-bottom: 1px solid var(--line); color: var(--text); font-size: 14px; font-weight: 600; text-decoration: none;
+/* Copiar: só o ícone em repouso; o resultado aparece acima, sem deslocar o e-mail. */
+.connect-email .copy-button {
+  justify-content: center; width: 44px; height: 44px; padding: 0; overflow: visible;
+  border-color: transparent; background: transparent; color: var(--dim);
 }
-.closing-social > a > span { display: inline-flex; align-items: center; gap: 12px; transition: transform var(--dur-base) var(--ease-out); }
-.closing-social > a > span svg { width: 18px; height: 18px; color: var(--dim); transition: color var(--dur-base); }
-.closing-social > a > svg {
-  box-sizing: border-box; flex: none; width: 36px; height: 36px; padding: 9px; border: 1px solid var(--line-strong); border-radius: 10px; color: var(--dim);
-  transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), color var(--dur-base), transform var(--dur-base) var(--ease-out);
+.connect-email .copy-button:hover { border-color: var(--line-strong); color: var(--text); }
+.connect-email .copy-button::after { display: none; }
+.connect-email .copy-button span {
+  position: absolute; right: 0; bottom: calc(100% + 8px); padding: 6px 10px; border: 1px solid var(--line-strong);
+  border-radius: 8px; background: var(--raised); color: var(--text); white-space: nowrap;
 }
-.closing-social > a:focus-visible > svg { border-color: var(--red-line); background-color: var(--red-wash); color: var(--red-soft); }
-.closing-social > a:focus-visible > span svg { color: var(--text); }
+.connect-email .copy-button[data-status="idle"] span { display: none; }
 
-@media (hover: hover) {
-  .closing-email > a:hover::after { transform: scaleX(1); }
-  .closing-social > a:hover > span { transform: translateX(calc(4px * var(--mi))); }
-  .closing-social > a:hover > span svg { color: var(--text); }
-  .closing-social > a:hover > svg {
-    border-color: var(--red-line); background-color: var(--red-wash); color: var(--red-soft);
-    transform: translate(calc(2px * var(--mi)), calc(-2px * var(--mi)));
-  }
+/* ── Rodapé ──────────────────────────────────────────────────────────────── */
+.closing-footer { padding-bottom: 28px; }
+.closing-footer-inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 40px;
+  padding-top: 24px; border-top: 1px solid var(--line-strong);
 }
-@media (hover: none) {
-  .closing-social > a:active > svg { border-color: var(--red-line); background-color: var(--red-wash); color: var(--red-soft); }
+.closing-signature, .closing-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.closing-signature p { margin: 0; color: var(--dim); font-size: 12px; }
+.closing-footer-links { display: flex; gap: 24px; }
+.closing-footer-links a {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--text);
+  font-size: 13px; font-weight: 600; text-decoration: none; transition: color var(--dur-base);
 }
-
-/* ── Rodapé integrado ────────────────────────────────────────────────────── */
-.closing-footer { position: relative; margin-top: clamp(88px, 14vh, 150px); padding-block: 26px 30px; }
-.closing-footer::before {
-  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; pointer-events: none;
-  background: linear-gradient(90deg, transparent, var(--line-strong) 18%, var(--line-strong) 82%, transparent);
-}
-.closing-footer-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-.closing-footer p { flex: 1 1 220px; margin: 0; color: var(--dim); font-size: 12px; }
+.closing-footer-links svg { color: var(--dim); transition: color var(--dur-base); }
 .closing-copy { color: var(--dim); font-size: 12px; }
-.closing-footer-links { display: flex; gap: 8px; }
 .closing-top {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 10px;
   background: transparent; color: var(--text); font: 600 12px var(--sans);
-  transition: border-color var(--dur-base), background-color var(--dur-base), color var(--dur-base);
+  transition: border-color var(--dur-base), color var(--dur-base);
 }
 .closing-top svg { width: 15px; height: 15px; transition: transform var(--dur-base) var(--ease-out); }
 .closing-top:active { scale: .97; }
 @media (hover: hover) {
-  .closing-top:hover { border-color: var(--red-line); background: var(--surface); color: var(--red-soft); }
+  .connect-email > a:hover::after { transform: scaleX(1); }
+  .closing-footer-links a:hover, .closing-footer-links a:hover svg { color: var(--red-soft); }
+  .closing-top:hover { border-color: var(--red-line); color: var(--red-soft); }
   .closing-top:hover svg { transform: translateY(calc(-2px * var(--mi))); }
 }
 
 /* ── Responsivo ──────────────────────────────────────────────────────────── */
 @media (max-width: 1050px) {
-  .closing-body { gap: 56px; }
+  .connect-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
 }
 @media (max-width: 820px) {
   .closing { --section-pad: 88px; }
-  .closing-body { grid-template-columns: 1fr; gap: 44px; }
-  .closing-field::after { opacity: .5; }
-  .connect-grid { grid-template-columns: 1fr; gap: 40px; }
-  .connect-sphere-wrap { width: min(260px, 76vw); }
-  .connect-orb-lg { width: 100px; }
   .cta-semicircle { bottom: -14vw; }
 }
-@media (max-width: 600px) {
-  .closing-social { grid-template-columns: 1fr; }
-  .closing-cta { gap: 18px; }
-  .closing-footer-inner { gap: 16px 20px; }
-  .closing-footer p { flex-basis: 100%; order: 3; }
-  .closing-top { margin-left: auto; }
-}
-@media (max-height: 640px) and (min-width: 821px) {
-  .closing-title { font-size: clamp(40px, 8.4vw, 120px); }
+@media (max-width: 760px) {
+  .connect-main { grid-template-columns: minmax(0, 1fr); padding-block: 40px 48px; }
+  .connect-heading { font-size: clamp(44px, 16cqi, 96px); }
+  .closing-signature, .closing-meta { flex-direction: column; align-items: flex-start; }
 }
 
 /* ── Movimento reduzido ──────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .closing::before { transition: none; }
-  .closing-status i::after { animation: none; }
   .cta-ring-spin { animation: none !important; }
 }
-html[data-effects="reduced"] .closing::before { transition: none; }
-html[data-effects="reduced"] .closing-status i::after { animation: none; }
 html[data-effects="reduced"] .cta-ring-spin { animation: none !important; }

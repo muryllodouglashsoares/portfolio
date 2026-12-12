@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowUpRight, Mail } from "lucide-react"
+import { ArrowUpRight } from "lucide-react"
 import { useMagnetic } from "../motion/useMagnetic"
 
 /**
@@ -32,7 +32,6 @@ export function ContactButton({ email }: { email: string }) {
         }}
       >
         <span className="mag-inner">
-          <Mail size={18} aria-hidden="true" />
           Entrar em contato <ArrowUpRight size={18} aria-hidden="true" />
         </span>
       </a>

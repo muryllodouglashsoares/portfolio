@@ -66,7 +66,7 @@
 [data-seam="rule"] .seam-rule { width: 100%; transform: scaleX(var(--d, 1)); }
 .engineering > .container { opacity: calc(1 - var(--lk) * .35); }
 
-/* 5 · Trajetória → Contato — encerramento: o traço desliza, a Trajetória se simplifica, a grade emerge */
+/* 5 · Trajetória → Contato — encerramento: o traço desliza, a Trajetória se simplifica, o contato chega */
 [data-seam="slide"] .seam-inner { width: min(calc(100% - 48px), var(--container)); }
 [data-seam="slide"] .seam-rule {
   width: calc(100% - 220px); background: none; opacity: calc(.25 + var(--b, 0) * .75);
@@ -74,7 +74,6 @@
 }
 [data-seam="slide"] .seam-rule::after { content: ""; position: absolute; left: 0; top: 0; width: 220px; height: 1px; background: var(--red); }
 .journey > .container { opacity: calc(1 - var(--lk) * .35); }
-.closing-field { opacity: calc(.4 + var(--arrive, 1) * .6); }
 
 /* Movimento reduzido: sem marcas e sem efeitos de saída (tudo parado e legível) */
 @media (prefers-reduced-motion: reduce) { .seam { display: none; } }

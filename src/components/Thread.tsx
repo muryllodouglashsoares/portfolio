@@ -14,7 +14,7 @@ import { subscribeScroll } from "../motion/scrollBus"
  *             (pg-bar), que faz o mesmo papel de progresso
  *   Engenharia e Trajetória
  *             retoma depois da galeria, ligando os títulos e o primeiro marco
- *   Contato   converge para o botão principal: o ramo final se fecha nele
+ *   Contato   termina no nó da identificação "05 / Contato"
  *
  * Nada aqui é conteúdo: é decorativo (aria-hidden), fica na margem e nunca
  * cobre texto. A posição de cada ponto vem do DOM (medida de novo quando o
@@ -49,8 +49,6 @@ export function Thread() {
       turn: pick<SVGPathElement>('[data-seg="turn"]'),
       guide: pick<SVGPathElement>('[data-seg="guide"]'),
       after: pick<SVGPathElement>('[data-seg="after"]'),
-      hook: pick<SVGPathElement>('[data-seg="hook"]'),
-      pulse: pick<SVGPathElement>('[data-seg="pulse"]'),
     }
     const stopEls = Array.from(
       root.querySelectorAll<SVGGElement>("[data-stop]"),
@@ -58,10 +56,8 @@ export function Thread() {
 
     let segments: Segment[] = []
     let stops: Stop[] = []
-    let ctaAt = Infinity
     let active = false
     let reduced = false
-    let converged = false
     let lastP = -1
     let maxScroll = 0
 
@@ -85,9 +81,9 @@ export function Thread() {
       const hero = q("#inicio")
       const sobre = q("#sobre .section-label")
       const gallery = q(".pg-outer")
+      const contact = q("#contato .section-label")
       const container = q("#sobre .container")
-      const button = q(".contact-button")
-      if (!hero || !sobre || !gallery || !container || !button) {
+      if (!hero || !sobre || !gallery || !container || !contact) {
         root.hidden = true
         active = false
         return
@@ -102,10 +98,9 @@ export function Thread() {
       const yTurn = heroBottom + 44
       const galleryTop = documentTop(gallery)
       const galleryBottom = galleryTop + gallery.offsetHeight
-      const labelY = (el: HTMLElement) => documentTop(el) + el.offsetHeight / 2
       const labelX = (el: HTMLElement) => el.getBoundingClientRect().left
-      const ctaY = Math.round(documentTop(button) + button.offsetHeight / 2)
-      const hookTo = Math.round(button.getBoundingClientRect().left - 18)
+      const labelY = (el: HTMLElement) => documentTop(el) + el.offsetHeight / 2
+      const endY = Math.round(labelY(contact))
       // Trecho horizontal: a "dobra" gasta esta folga de rolagem a mais.
       const slack = Math.min(260, Math.max(140, (cx - gx) * 0.35))
 
@@ -118,9 +113,7 @@ export function Thread() {
         `M${cx} ${yTurn - CORNER}Q${cx} ${yTurn} ${cx - CORNER} ${yTurn}H${gx + CORNER}Q${gx} ${yTurn} ${gx} ${yTurn + CORNER}`,
       )
       lines.guide.setAttribute("d", `M${gx} ${yTurn + CORNER}V${galleryTop}`)
-      lines.after.setAttribute("d", `M${gx} ${galleryBottom}V${ctaY}`)
-      lines.pulse.setAttribute("d", `M${gx} ${galleryBottom}V${ctaY}`)
-      lines.hook.setAttribute("d", `M${gx} ${ctaY}H${hookTo}`)
+      lines.after.setAttribute("d", `M${gx} ${galleryBottom}V${endY}`)
 
       const seg = (
         el: SVGPathElement,
@@ -136,15 +129,8 @@ export function Thread() {
         seg(lines.down, y0, yTurn - CORNER),
         seg(lines.turn, turnFrom, yTurn + slack),
         seg(lines.guide, yTurn + slack, galleryTop + slack),
-        seg(lines.after, galleryBottom, ctaY),
+        seg(lines.after, galleryBottom, endY),
       ]
-      const hookLen = Math.round(lines.hook.getTotalLength())
-      lines.hook.style.strokeDasharray = `${hookLen}px`
-      root.style.setProperty("--thread-hook", `${hookLen}px`)
-      root.style.setProperty(
-        "--thread-len",
-        `${Math.round(lines.pulse.getTotalLength())}px`,
-      )
 
       // Nós: cada um liga um ponto da margem a um elemento real da página.
       type Spec = [string, HTMLElement | null, number, "tick" | "dot"]
@@ -173,9 +159,6 @@ export function Thread() {
         place(g, gx, y, tickTo)
         stops.push({ el: g, at: y + offset, on: false })
       }
-      const focus = pick<SVGGElement>("[data-focus]")
-      focus.setAttribute("transform", `translate(${hookTo} ${ctaY})`)
-      ctaAt = ctaY
 
       lastP = -1
       paint(readingAt(window.scrollY, window.innerHeight))
@@ -183,7 +166,7 @@ export function Thread() {
 
     // Ponto de leitura: ~62% da janela; nos últimos 80% de uma janela de
     // rolagem ele desce até a borda inferior, para que a linha chegue ao fim
-    // (botão de Contato) mesmo quando a página acaba antes de 62%.
+    // (Contato) mesmo quando a página acaba antes de 62%.
     const readingAt = (y: number, vh: number) => {
       const tail = Math.min(Math.max((y - (maxScroll - vh * 0.8)) / (vh * 0.8), 0), 1)
       return y + vh * (MOTION.readingLine + (1 - MOTION.readingLine) * tail)
@@ -209,13 +192,6 @@ export function Thread() {
           stop.el.dataset.on = String(on)
         }
       }
-      // Convergência (uma execução): a ponta da linha chegou ao botão principal.
-      if (!converged && reading >= ctaAt) {
-        converged = true
-        root.dataset.converged = "true"
-        // O CSS do Contato e do rodapé lê o mesmo marco, em uma única execução.
-        document.documentElement.dataset.converged = "true"
-      }
     }
 
     const unsubscribeScroll = subscribeScroll(({ y, vh }) => paint(readingAt(y, vh)))
@@ -236,8 +212,6 @@ export function Thread() {
       resize.disconnect()
       unwatch()
       window.removeEventListener("load", measure)
-      delete root.dataset.converged
-      delete document.documentElement.dataset.converged
     }
   }, [])
 
@@ -249,15 +223,13 @@ export function Thread() {
   )
 
   return (
-    <div ref={rootRef} className="thread" aria-hidden="true" data-converged="false" hidden>
+    <div ref={rootRef} className="thread" aria-hidden="true" hidden>
       <svg focusable="false">
         <g className="thread-lines">
           <path data-seg="down" />
           <path data-seg="turn" />
           <path data-seg="guide" />
           <path data-seg="after" />
-          <path data-seg="hook" />
-          <path data-seg="pulse" />
         </g>
         {node("sobre")}
         {node("projetos")}
@@ -267,10 +239,6 @@ export function Thread() {
         {node("trajetoria")}
         {node("marco")}
         {node("contato")}
-        <g className="thread-focus" data-focus>
-          <circle className="thread-focus-ring" r="3.5" />
-          <circle className="thread-focus-dot" r="3.5" />
-        </g>
       </svg>
     </div>
   )
