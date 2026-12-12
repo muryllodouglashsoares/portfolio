@@ -8,6 +8,7 @@ import {
   MD_D,
   MD_M,
 } from "./components/brand/mdGeometry"
+import aboutPhoto from "@/assets/muryllo-hero-editorial-820.webp"
 import { CircularCounter } from "./components/CircularCounter"
 import { ContactSection } from "./components/ContactSection"
 import { ExternalLink } from "./components/ExternalLink"
@@ -330,10 +331,15 @@ export default function App() {
                 </div>
 
                 <div className="about-stage">
-                  <div className="about-spheres" aria-hidden="true">
-                    <span className="about-sphere-back" />
-                    <span className="about-sphere-front" />
-                    <span className="about-sphere-orbit" />
+                  <div className="about-spheres">
+                    <img
+                      className="about-photo"
+                      src={aboutPhoto}
+                      alt="Retrato de Muryllo Douglas em fundo escuro com iluminação vermelha"
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
                   </div>
 
                   <div className="about-content">

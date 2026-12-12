@@ -574,26 +574,21 @@ html[data-effects="reduced"] .hero-exit-disc { display: none; }
   margin-inline: auto;
   pointer-events: none;
 }
-.about-sphere-back {
+.about-photo {
   position: absolute;
-  inset: 4% 2% 10% 16%;
-  border-radius: 50%;
-  background: radial-gradient(circle at 65% 35%, var(--violet-vivid), var(--violet-deep) 75%);
-  transform: translate3d(0, calc(var(--sp, 0) * -28px * var(--mi, 1)), 0);
-}
-.about-sphere-front {
-  position: absolute;
-  inset: 10% 14% 4% 2%;
-  border-radius: 50%;
-  background: var(--grad-sphere);
-  transform: translate3d(0, calc(var(--sp, 0) * 24px * var(--mi, 1)), 0);
-}
-.about-sphere-orbit {
-  position: absolute;
-  inset: -6% -12% 8% 20%;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  transform: translate3d(0, calc(var(--sp, 0) * -14px * var(--mi, 1)), 0);
+  inset: 0 11%;
+  width: 78%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  border-radius: 22px 96px 22px 22px;
+  background: #050505;
+  filter: contrast(1.06) saturate(0.92) brightness(0.96);
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  box-shadow: 0 0 80px -30px rgba(229, 32, 32, 0.45);
+  transform: translate3d(0, calc(var(--sp, 0) * -18px * var(--mi, 1)), 0);
+  user-select: none;
 }
 
 .about-content {
