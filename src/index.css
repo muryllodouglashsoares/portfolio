@@ -998,7 +998,7 @@ html[data-effects="reduced"] .eng-bar-fill { transform: scaleX(1); transition: n
 .trail-panel[data-swap="true"] .trail-info { animation-delay: 60ms; }
 @keyframes trail-swap { from { opacity: 0; transform: translate3d(0, var(--dist-m), 0); } }
 
-.trail-visual { position: relative; container-type: inline-size; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(120% 90% at 12% 100%, rgb(var(--red-rgb) / .2), transparent 70%), var(--raised); }
+.trail-visual { width: 90%; position: relative; container-type: inline-size; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(120% 90% at 12% 100%, rgb(var(--red-rgb) / .2), transparent 70%), var(--raised); }
 .trail-visual::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 100% 25%, calc(100% / 6) 100%; opacity: .6; }
 .trail-visual-pos { position: absolute; top: 22px; left: 24px; z-index: 2; color: var(--dim); font: 400 11px var(--mono); letter-spacing: .08em; }
 .trail-visual-num { position: absolute; right: 24px; bottom: -8px; font: 700 clamp(120px, 22vw, 260px) / .8 var(--display); font-size: clamp(120px, 44cqw, 280px); letter-spacing: -.06em; color: rgb(255 255 255 / .07); user-select: none; transition: opacity var(--dur-slow) var(--ease-out); }
@@ -1006,6 +1006,10 @@ html[data-effects="reduced"] .eng-bar-fill { transform: scaleX(1); transition: n
 .trail-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; filter: grayscale(.45) brightness(.55) contrast(1.05); opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
 .trail-visual img[data-loaded="true"] { opacity: 1; }
 .trail-visual[data-shot="true"] .trail-visual-pos { opacity: 0; }
+/* Ilustrações (já em 4:3): inteiras e sem o escurecimento das capturas. */
+.trail-visual[data-art="true"] { background: #000; }
+.trail-visual[data-art="true"]::before { display: none; }
+.trail-visual[data-art="true"] img { object-fit: contain; object-position: center; filter: none; }
 .trail-visual-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 7 7 / .88), rgb(7 7 7 / .35) 28%, transparent 45%, rgb(7 7 7 / .85)); opacity: 0; pointer-events: none; }
 .trail-visual[data-shot="true"] .trail-visual-shade { opacity: 1; }
 .trail-visual-cap { position: absolute; left: 24px; bottom: 20px; z-index: 2; color: var(--muted); font: 400 12px var(--mono); opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
@@ -1030,6 +1034,7 @@ html[data-effects="reduced"] .eng-bar-fill { transform: scaleX(1); transition: n
 
 @media (max-width: 900px) {
   .trail-panel { grid-template-columns: 1fr; align-items: start; }
+  .trail-visual { width: 100%; }
   .trail-scroller { mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
 }
 @media (max-width: 600px) {

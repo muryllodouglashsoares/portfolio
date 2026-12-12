@@ -6,6 +6,9 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from "react"
+import fundamentosArt from "../assets/timeline/01-fundamentos.webp"
+import exploracaoArt from "../assets/timeline/02-exploracao.webp"
+import proximoPassoArt from "../assets/timeline/06-proximo-passo.webp"
 import {
   complementaryProjects,
   featuredProjects,
@@ -22,6 +25,8 @@ type Stage = {
   focus: readonly string[]
   /** Slugs dos projetos principais relacionados (viram links discretos). */
   related?: readonly string[]
+  /** Ilustração própria, para etapas sem captura de projeto. */
+  art?: { src: string; alt: string }
 }
 
 /**
@@ -35,12 +40,20 @@ const stages: readonly Stage[] = [
     title: "A curiosidade vira código",
     text: "Primeiros passos em lógica de programação, HTML, CSS e JavaScript.",
     focus: ["Lógica de programação", "HTML", "CSS", "JavaScript"],
+    art: {
+      src: fundamentosArt,
+      alt: "Ilustração de um caderno com fluxograma e esboço de código ao lado de um notebook",
+    },
   },
   {
     phase: "Exploração",
     title: "Do navegador para sistemas completos",
     text: "Experimentos com Python, React, frameworks e ferramentas de desenvolvimento.",
     focus: ["Python", "React", "Frameworks", "Ferramentas de desenvolvimento"],
+    art: {
+      src: exploracaoArt,
+      alt: "Ilustração de um notebook com código e os ícones de TypeScript, React e GitHub",
+    },
   },
   {
     phase: "Construção",
@@ -68,6 +81,10 @@ const stages: readonly Stage[] = [
     title: "Novas aplicações",
     text: "Os projetos anteriores estão concluídos, exceto o LaiSER, que segue em desenvolvimento. O foco agora é criar novas aplicações.",
     focus: ["Desenvolvimento contínuo", "Evolução técnica", "Novas aplicações"],
+    art: {
+      src: proximoPassoArt,
+      alt: "Ilustração de um foguete decolando entre um gráfico de barras e um selo de verificação",
+    },
   },
 ]
 
@@ -93,27 +110,32 @@ function StageVisual({ index, projects }: { index: number; projects: FeaturedPro
       return src ? [{ src, title: p.title }] : []
     })
     .find((s) => !failed.includes(s.src))
-  const showing = Boolean(shot && loaded === shot.src)
+  const art = stages[index].art
+  const src = art && !failed.includes(art.src) ? art.src : shot?.src
+  const showing = Boolean(src && loaded === src)
+  const isArt = Boolean(art && src === art.src)
 
   return (
-    <div className="trail-visual" data-shot={showing}>
+    <div className="trail-visual" data-shot={showing} data-art={isArt}>
       <span className="trail-visual-pos" aria-hidden="true">
         {pad(index + 1)} / {pad(stages.length)}
       </span>
       <span className="trail-visual-num" aria-hidden="true">
         {pad(index + 1)}
       </span>
-      {shot && (
+      {src && (
+        <img
+          src={src}
+          alt={isArt ? art!.alt : `Captura de tela do projeto ${shot!.title}`}
+          loading="lazy"
+          decoding="async"
+          data-loaded={showing}
+          onLoad={() => setLoaded(src)}
+          onError={() => setFailed((list) => [...list, src])}
+        />
+      )}
+      {shot && !isArt && (
         <>
-          <img
-            src={shot.src}
-            alt={`Captura de tela do projeto ${shot.title}`}
-            loading="lazy"
-            decoding="async"
-            data-loaded={showing}
-            onLoad={() => setLoaded(shot.src)}
-            onError={() => setFailed((list) => [...list, shot.src])}
-          />
           <span className="trail-visual-shade" aria-hidden="true" />
           <span className="trail-visual-cap" data-visible={showing}>
             {shot.title}
