@@ -542,6 +542,7 @@ html[data-effects="reduced"] .hero-exit-disc { display: none; }
 .about-ring-header {
   position: relative;
   padding-block: clamp(18px, 4vh, 44px);
+  margin-bottom: clamp(40px, 8vw, 120px);
 }
 .about-title-ring {
   position: absolute;
