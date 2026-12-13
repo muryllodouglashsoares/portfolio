@@ -8,7 +8,7 @@ type PageExperience = {
 
 /**
  * Estado de orientação da página: seção ativa, botão "voltar ao topo",
- * barra de leitura e linha do tempo.
+ * e linha do tempo.
  *
  * Nenhuma leitura de layout acontece a cada quadro de rolagem:
  * - a seção ativa vem de um IntersectionObserver com uma faixa fina a 38% da
@@ -18,10 +18,10 @@ type PageExperience = {
  * - o Hero avisa o CSS (`data-hero`) quando sai de vista, para pausar as
  *   animações decorativas infinitas dele;
  * - cada seção recebe `data-state` (past | current | next) e o <html> recebe
- *   `data-section` e `data-scrolled`: é o que as transições entre seções, a
- *   linha condutora e o indicador de rolagem do Hero leem no CSS;
- * - a rolagem chega pelo barramento compartilhado (motion/scrollBus), que
- *   também alimenta a linha condutora, em vez de um listener próprio.
+ *   `data-section` e `data-scrolled`: é o que as transições entre seções e o
+ *   indicador de rolagem do Hero leem no CSS;
+ * - a rolagem chega pelo barramento compartilhado (motion/scrollBus), em vez
+ *   de um listener próprio.
  */
 export function usePageExperience(sectionIds: string[]): PageExperience {
   const [experience, setExperience] = useState<PageExperience>({
@@ -34,25 +34,13 @@ export function usePageExperience(sectionIds: string[]): PageExperience {
     const sections = sectionIds
       .map((id) => document.getElementById(id))
       .filter((section): section is HTMLElement => Boolean(section))
-    const progressEl = document.querySelector<HTMLElement>(".reading-progress")
     const timelineSection = document.getElementById("trajetoria")
     const timelineEl = timelineSection?.querySelector<HTMLElement>(".timeline")
     const heroEl = document.getElementById("inicio")
-    // Marcas de seção sobre a barra de leitura (uma por seção, menos a primeira).
-    const ticks = Array.from(
-      progressEl?.querySelectorAll<HTMLElement>("[data-tick]") ?? [],
-    ).map((el) => ({
-      el,
-      section: document.getElementById(el.dataset.tick ?? ""),
-      at: 0,
-      reached: false,
-    }))
 
     let frame = 0
     let scrolled = false
-    let scrollRange = Math.max(doc.scrollHeight - window.innerHeight, 0)
     let timelineNear = false
-    let lastProgress = -1
     let lastTimeline = -1
 
     const setTimeline = (value: number) => {
@@ -65,22 +53,6 @@ export function usePageExperience(sectionIds: string[]): PageExperience {
     const update = () => {
       frame = 0
       const scrollY = window.scrollY
-
-      // Variáveis gravadas só nos elementos que as usam: no :root elas
-      // invalidariam o estilo da página inteira a cada quadro de rolagem.
-      const progress = scrollRange > 0 ? Math.min(scrollY / scrollRange, 1) : 0
-      const rounded = Number(progress.toFixed(4))
-      if (rounded !== lastProgress) {
-        lastProgress = rounded
-        progressEl?.style.setProperty("--reading-progress", String(rounded))
-        for (const tick of ticks) {
-          const reached = rounded + 0.0005 >= tick.at
-          if (reached !== tick.reached) {
-            tick.reached = reached
-            tick.el.dataset.reached = String(reached)
-          }
-        }
-      }
 
       const isScrolled = scrollY > 24
       if (isScrolled !== scrolled) {
@@ -166,42 +138,20 @@ export function usePageExperience(sectionIds: string[]): PageExperience {
       : null
     if (heroEl) heroObserver?.observe(heroEl)
 
-    // Altura rolável: remedida só quando o corpo muda de tamanho (filtros,
-    // detalhes expandidos, fontes) ou a janela é redimensionada.
-    const measureTicks = () => {
-      for (const tick of ticks) {
-        const top = tick.section
-          ? tick.section.getBoundingClientRect().top + window.scrollY
-          : 0
-        tick.at = scrollRange > 0 ? Math.min(top / scrollRange, 1) : 1
-        tick.el.style.left = `${(tick.at * 100).toFixed(3)}%`
-        tick.reached = false
-      }
-      lastProgress = -1
-    }
-    const bodyObserver = new ResizeObserver(() => {
-      scrollRange = Math.max(doc.scrollHeight - window.innerHeight, 0)
-      measureTicks()
-      requestUpdate()
-    })
+    // O corpo mudou de tamanho (filtros, detalhes expandidos, fontes) ou a
+    // janela foi redimensionada: recalcula a linha do tempo.
+    const bodyObserver = new ResizeObserver(requestUpdate)
     bodyObserver.observe(document.body)
 
-    const onResize = () => {
-      scrollRange = Math.max(doc.scrollHeight - window.innerHeight, 0)
-      measureTicks()
-      requestUpdate()
-    }
-
-    measureTicks()
     update()
     const unsubscribeScroll = subscribeScroll(() => {
       if (!frame) update()
     })
-    window.addEventListener("resize", onResize)
+    window.addEventListener("resize", requestUpdate)
 
     return () => {
       unsubscribeScroll()
-      window.removeEventListener("resize", onResize)
+      window.removeEventListener("resize", requestUpdate)
       if (frame) window.cancelAnimationFrame(frame)
       sectionObserver.disconnect()
       timelineObserver?.disconnect()

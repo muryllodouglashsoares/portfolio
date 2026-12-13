@@ -27,7 +27,6 @@ import { projects as documentedProjects } from "./data/projects"
 import { SectionSeam } from "./components/SectionSeam"
 import { StackExplorer } from "./components/StackExplorer"
 import { TechMarquee } from "./components/TechMarquee"
-import { Thread } from "./components/Thread"
 import { JourneyTimeline } from "./components/JourneyTimeline"
 import { useEffectsPreference } from "./hooks/useEffectsPreference"
 import { useScrollReveal } from "./hooks/useScrollReveal"
@@ -91,7 +90,6 @@ function SectionHeading({
       }`}
     >
       <div className="section-label">
-        <span />
         {label}
       </div>
       <div className="section-heading-copy">
@@ -194,12 +192,6 @@ export default function App() {
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
         <div className="site-shell">
-          <div className="reading-progress" aria-hidden="true">
-            <span />
-            {sectionIds.slice(1).map((id) => (
-              <i key={id} data-tick={id} data-reached="false" />
-            ))}
-          </div>
           <a href="#conteudo" className="skip-link">
             Pular para o conteúdo
           </a>
@@ -482,7 +474,6 @@ export default function App() {
 
             <ContactSection email={email} github={github} linkedin={linkedin} />
           </main>
-          <Thread />
           <CursorTrail />
 
           <button

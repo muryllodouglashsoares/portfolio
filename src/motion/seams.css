@@ -1,8 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Transições entre seções (ver useSectionSeams.ts / SectionSeam.tsx)
 
-   Uma linguagem só: o traço vermelho de 1px (o mesmo que fecha os títulos), o
-   contorno tipográfico e a luz vermelha difusa. Tudo guiado pela rolagem
+   Uma linguagem só: o contorno tipográfico, a sombra de borda e a luz
+   vermelha difusa, sem linhas divisórias. Tudo guiado pela rolagem
    (--s, --b, --d, --leave, --arrive), só transform e opacity, escalado por
    --mi (zero em movimento reduzido) e por --seam-k (menor no celular).
    Sem JavaScript ou em movimento reduzido: --leave = 0, --arrive = 1 e as
@@ -18,8 +18,6 @@
 }
 
 .seam { position: relative; z-index: 1; height: 0; pointer-events: none; }
-.seam-inner { position: absolute; left: 50%; top: 0; height: 0; transform: translateX(-50%); }
-.seam-rule { position: absolute; left: 0; top: 0; width: 220px; height: 1px; background: var(--red); transform-origin: left; }
 
 /* 1 · Hero → Sobre — luz que atravessa; o Hero perde presença sem sumir
    (o degradê inferior do Hero, .hero::after em index.css, já existia e fica como está) */
@@ -47,26 +45,18 @@
   opacity: calc(1 - var(--lk) * .3);
 }
 
-/* 3 · Projetos → Engenharia — camadas: a sombra da borda e o traço; a Engenharia sobe por cima do palco que solta */
+/* 3 · Projetos → Engenharia — camadas: a sombra da borda; a Engenharia sobe por cima do palco que solta */
 .seam-shade {
   position: absolute; left: 0; right: 0; bottom: 0; height: 160px;
   background: linear-gradient(to top, rgb(0 0 0 / .55), transparent);
   opacity: var(--b, 0);
 }
-[data-seam="layers"] .seam-rule { transform: scaleX(var(--d, 1)); }
 .tech-marquee { opacity: var(--arrive, 1); }
 
-/* 4 · Engenharia → Trajetória — continuidade: o traço percorre a borda da Trajetória */
-[data-seam="rule"] .seam-rule { width: 100%; transform: scaleX(var(--d, 1)); }
+/* 4 · Engenharia → Trajetória — continuidade: a Engenharia esmaece */
 .engineering > .container { opacity: calc(1 - var(--lk) * .35); }
 
-/* 5 · Trajetória → Contato — encerramento: o traço desliza, a Trajetória se simplifica, o contato chega */
-[data-seam="slide"] .seam-inner { width: min(calc(100% - 48px), var(--container)); }
-[data-seam="slide"] .seam-rule {
-  width: calc(100% - 220px); background: none; opacity: calc(.25 + var(--b, 0) * .75);
-  transform: translate3d(calc(var(--d, 1) * 100%), 0, 0);
-}
-[data-seam="slide"] .seam-rule::after { content: ""; position: absolute; left: 0; top: 0; width: 220px; height: 1px; background: var(--red); }
+/* 5 · Trajetória → Contato — encerramento: a Trajetória se simplifica, o contato chega */
 .journey > .container { opacity: calc(1 - var(--lk) * .35); }
 
 /* Movimento reduzido: sem marcas e sem efeitos de saída (tudo parado e legível) */

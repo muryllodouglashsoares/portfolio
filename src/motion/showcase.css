@@ -65,7 +65,7 @@
   transform: translate3d(0, calc((1 - var(--on)) * 24px * var(--mi, 1)), 0);
 }
 .pj-head .section-label { color: #fff; }
-.pj-head .section-label > span { background: #fff; }
+.pj-head .section-label > span { width: 22px; height: 1px; background: #fff; }
 .pj-sub { max-width: 52ch; margin: 0; color: rgba(255, 255, 255, 0.9); font: 500 15px/1.65 var(--sans); }
 .pj-aux { opacity: var(--pj-aux); }
 

@@ -28,6 +28,4 @@ export const MOTION = {
   magnet: { pull: 0.32, max: 9, inner: 0.55 },
   /** Rastro do cursor: nº de pontos e tempo parado até sumir (ms). */
   trail: { dots: 4, idleMs: 700 },
-  /** Faixa de leitura (fração da janela) em que a linha condutora é desenhada. */
-  readingLine: 0.62,
 } as const

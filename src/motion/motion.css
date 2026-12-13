@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Sistema de movimento (carregado depois de index.css)
 
-   FASE 1  tokens · linha condutora · transições entre seções · textura
+   FASE 1  tokens · transições entre seções · textura
    FASE 2  Hero e Sobre
    FASE 3  Projetos
    FASE 4  Engenharia e Trajetória
@@ -37,14 +37,6 @@ html[data-effects="reduced"] { --mi: 0; }
 /* Barra de rolagem estável: abrir um diálogo (que trava a rolagem) não desloca a página. */
 html { scrollbar-gutter: stable; }
 
-/* ── 1.3  Indicador global: marcas de seção sobre a barra de leitura ─────── */
-.reading-progress i {
-  position: absolute; top: 0; width: 1px; height: 6px;
-  background: var(--line-strong);
-  transition: background-color var(--dur-base) var(--ease-out);
-}
-.reading-progress i[data-reached="true"] { background: var(--red); }
-
 /* ── 1.2  Transições entre seções ────────────────────────────────────────────
    O título da seção seguinte entra por recorte (palavra a palavra), guiado
    pela rolagem (--p do .scrub-item): descer revela, subir recolhe, sem
@@ -70,12 +62,6 @@ html { scrollbar-gutter: stable; }
 .scrub-item.is-heading, .scrub-item.is-heading[data-scrub="done"] { filter: none; transform: none; }
 .about-lead.scrub-item, .about-lead.scrub-item[data-scrub="done"] { filter: none; transform: none; }
 
-.section-heading { position: relative; }
-.section-heading::after {
-  content: ""; position: absolute; left: 0; bottom: -1px; width: 220px; height: 1px;
-  background: var(--red); transform: scaleX(var(--p, 1)); transform-origin: left; pointer-events: none;
-}
-.engineering .section-heading::after { display: none; }
 .section-heading-copy { transition: opacity var(--dur-base) var(--ease-out); }
 [data-state="past"] .section-heading-copy { opacity: .55; }
 
@@ -83,26 +69,8 @@ html { scrollbar-gutter: stable; }
   /* celular: sem recorte, só a revelação em opacidade que já existe */
   .kw { display: inline; overflow: visible; padding: 0; margin: 0; }
   .kw-i { display: inline; transform: none; }
-  .section-heading::after { display: none; }
   [data-state="past"] .section-heading-copy { opacity: 1; }
 }
-
-/* ── 1.1  Linha condutora (ver Thread.tsx) ───────────────────────────────── */
-.site-shell { position: relative; }
-.thread { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-.thread[hidden] { display: none; }
-.thread svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.thread path { fill: none; stroke: var(--red); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .9; }
-.thread-stop line[data-off] { display: none; }
-.thread-stop line { stroke: var(--red); stroke-width: 1; opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
-.thread-stop circle {
-  fill: var(--red); stroke: var(--red); stroke-width: 1.25;
-  transform-box: fill-box; transform-origin: center; transform: scale(0);
-  transition: transform var(--dur-base) var(--ease-out);
-}
-.thread-stop[data-stop^="cap"] circle { fill: var(--bg); }
-.thread-stop[data-on="true"] circle { transform: scale(1); }
-.thread-stop[data-on="true"] line { opacity: .55; }
 
 /* ── B  Textura cinematográfica ──────────────────────────────────────────────
    Granulação fina, estática: um ladrilho SVG de 160px (rasterizado uma vez,
@@ -162,7 +130,7 @@ html[data-effects="reduced"] .hero-light { display: none; }
 .hero-arrow:active .mag-inner { scale: .94; }
 .hero-arrow .mag-inner { transition: scale var(--dur-fast) var(--ease-out); }
 
-/* 2.5  Indicador de rolagem: o traço onde a linha condutora nasce.
+/* 2.5  Indicador de rolagem do Hero.
    Um ponto desce devagar; some ao primeiro movimento de rolagem e para de
    animar quando o Hero sai de vista. */
 .hero-scroll { position: absolute; z-index: 3; left: calc(50% - 22px); bottom: 0; display: block; width: 44px; height: 88px; }

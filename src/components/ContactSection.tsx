@@ -103,7 +103,6 @@ export function ContactSection({
         <div className="container">
           <div className="connect-top">
             <span className="section-label">
-              <span />
               05 / Contato
             </span>
             <p className="connect-availability">

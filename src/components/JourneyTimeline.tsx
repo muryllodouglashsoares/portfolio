@@ -117,7 +117,7 @@ function ReleaseProjects({ slugs }: { slugs: readonly string[] }) {
  * Trajetória em formato changelog.
  *
  * Ganchos usados por outros componentes: `.section-label` e
- * `.timeline-marker > span` (Thread, orbs) e `.timeline`, onde o
+ * `.timeline-marker > span` (orbs) e `.timeline`, onde o
  * usePageExperience escreve `--timeline-progress` (preenchimento da linha).
  */
 export function JourneyTimeline() {
