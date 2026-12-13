@@ -457,12 +457,6 @@ export default function App() {
 
             <section id="trajetoria" className="section journey surface-dark" data-depth>
               <div className="container">
-                <SectionHeading
-                  label="04 / Trajetória"
-                  title="Evolução em movimento."
-                  intro="Uma trajetória guiada pela curiosidade, pela prática e pelo aumento progressivo da complexidade."
-                />
-
                 <JourneyTimeline />
 
                 <div className="robotics-note reveal-item" id="robotica">

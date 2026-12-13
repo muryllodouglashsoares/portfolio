@@ -957,92 +957,69 @@ html[data-effects="reduced"] .eng-char { opacity: 1; transform: none; transition
 html[data-effects="reduced"] .eng-bar-fill { transform: scaleX(1); transition: none; }
 
 .journey { background: var(--bg-black); border-top: 1px solid var(--line); overflow: clip; }
-/* ═════════ Trajetória: linha do tempo horizontal interativa ═════════
-   Só tokens existentes (--bg, --raised, --line*, --red*, --muted, --dim,
-   --display, --sans, --mono) e os de motion (--mi, --dur-*, --ease-*,
-   --dist-m). Anima apenas transform e opacity (e cores curtas). */
-.trail { margin-top: clamp(40px, 5vw, 64px); }
-.timeline { position: relative; } /* gancho: orbs ambientes e --timeline-progress */
+/* ═════════ Trajetória: changelog ═════════ */
+.changelog { --release-ok: #3ecf8e; --gutter: 44px; display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: start; }
+.changelog-aside { position: sticky; top: calc(var(--nav-h) + 32px); }
+.changelog-aside h2 { margin: 16px 0; font: 700 clamp(36px, 4vw, 54px)/1.05 var(--display); letter-spacing: -.04em; }
+.changelog-aside > p { margin: 0; max-width: 40ch; color: var(--muted); font-size: 15px; line-height: 1.8; }
+.release-status { display: grid; gap: 8px; margin-top: 32px; padding: 20px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); color: var(--dim); font: 400 12px/1.6 var(--mono); }
+.release-status-label { font-size: 11px; letter-spacing: .08em; }
+.release-status strong { color: var(--text); font: 700 38px/1 var(--display); }
+.release-bar { height: 6px; margin: 6px 0; overflow: hidden; border-radius: 99px; background: var(--surface); }
+.release-bar i { display: block; height: 100%; border-radius: inherit; background: var(--violet-vivid); }
 
-/* Faixa dos marcadores: em telas estreitas rola na horizontal, dentro do contêiner */
-.trail-scroller { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; scroll-snap-type: x proximity; }
-.trail-scroller::-webkit-scrollbar { display: none; }
-.trail-rail { --sel: 0; position: relative; display: grid; grid-template-columns: repeat(6, minmax(104px, 1fr)); min-width: 624px; }
+.changelog .timeline { position: relative; }
+.changelog ol, .changelog ul { margin: 0; padding: 0; list-style: none; }
+.changelog ol { display: grid; gap: 16px; }
+.release-line { position: absolute; left: 7px; top: 30px; bottom: 0; width: 1px; background: var(--line-strong); }
+.release-line i { display: block; width: 100%; height: 100%; background: var(--violet-vivid); transform: scaleY(var(--timeline-progress, 0)); transform-origin: top; transition: transform 180ms linear; }
+.release { position: relative; padding-left: var(--gutter); }
+.release:last-child::before { content: ""; position: absolute; left: 6px; top: 30px; bottom: 0; width: 3px; background: var(--bg); }
+.changelog .timeline-marker { position: absolute; z-index: 1; left: 0; top: 23px; display: grid; place-items: center; width: 15px; height: 15px; }
+.changelog .timeline-marker > span { width: 11px; height: 11px; border: 2px solid var(--violet-soft); border-radius: 50%; background: var(--bg); }
+.changelog .timeline-marker[data-state="current"] > span { width: 15px; height: 15px; background: var(--violet-vivid); box-shadow: 0 0 0 5px rgb(var(--violet-rgb) / .25); }
+.changelog .timeline-marker[data-state="unreleased"] > span { border-color: var(--dim); }
 
-/* Linha: base discreta + progresso vermelho até a etapa selecionada (centro do 1º ao centro do 6º) */
-.trail-line { position: absolute; top: 17px; left: calc(100% / 12); right: calc(100% / 12); height: 1px; background: var(--line-strong); pointer-events: none; }
-.trail-line-fill { position: absolute; top: -.5px; left: 0; width: 100%; height: 2px; background: var(--red); transform-origin: 0 50%; transform: scaleX(calc(var(--sel) / 5)); transition: transform var(--dur-slow) var(--ease-io); }
+.release-card { padding: 20px 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--raised); }
+.release-card[data-state="current"] { border-color: var(--violet-vivid); background: color-mix(in srgb, var(--violet) 11%, var(--raised)); }
+.release-card[data-state="unreleased"] { border: 1px dashed var(--line-strong); background: transparent; }
+.release-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--dim); font: 400 12px var(--mono); }
+.release-tag { padding: 3px 8px; border: 1px solid rgb(196 166 255 / .35); border-radius: 6px; color: var(--violet-soft); }
+.release-card[data-state="current"] .release-tag { border-color: var(--violet-vivid); background: var(--violet-vivid); color: #fff; }
+.release-card[data-state="unreleased"] .release-tag { border: 1px dashed var(--line-strong); color: var(--muted); }
+.release-live { display: inline-flex; align-items: center; gap: 6px; }
+.release-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--release-ok); }
+.release-card h3 { margin: 12px 0 0; font: 600 22px/1.2 var(--display); }
+.release-card p { max-width: 64ch; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.changelog .release-bullets { margin-top: 10px; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.release-bullets li { position: relative; padding-left: 18px; }
+.release-bullets li::before { content: "+"; position: absolute; left: 0; color: var(--violet-soft); font-family: var(--mono); }
+.release-card[data-state="unreleased"] .release-bullets li::before { content: "○"; color: var(--dim); }
+.changelog .release-projects { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 8px; }
+.release-projects li { display: flex; align-items: center; gap: 6px; }
+.release-projects a { display: inline-flex; align-items: center; gap: 3px; padding-block: 8px; color: var(--violet-soft); font-size: 13px; font-weight: 600; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color 150ms; }
+.release-projects a:hover, .release-projects a:focus-visible { text-decoration-color: currentColor; }
+.release-projects a:focus-visible { outline: 2px solid var(--violet-soft); outline-offset: 2px; border-radius: 4px; }
+.release-projects small { color: var(--dim); font: 400 11px var(--mono); }
+.changelog .release-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.release-chips li { padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--dim); font: 400 11px/1.4 var(--mono); }
 
-.trail-tab { position: relative; z-index: 1; display: grid; justify-items: center; align-content: start; gap: 14px; padding: 0 4px 6px; border: 0; border-radius: 10px; background: none; color: var(--dim); font: 500 14px/1.3 var(--sans); text-align: center; scroll-snap-align: center; transition: color var(--dur-base) var(--ease-out); }
-.trail-tab:hover { color: var(--text); }
-.trail-tab:focus-visible { outline: 2px solid var(--red-soft); outline-offset: 4px; }
-.trail-tab[aria-selected="true"] { color: var(--text); font-weight: 700; }
+.release.reveal { opacity: 0; transform: translateY(14px); transition: opacity 500ms var(--ease-enter), transform 500ms var(--ease-enter); }
+.release.reveal-in { opacity: 1; transform: none; }
 
-.timeline-marker { display: block; width: 34px; height: 34px; }
-.trail-dot { position: relative; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--bg); color: var(--dim); font: 400 11px var(--mono); transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
-.trail-dot::after { content: ""; position: absolute; inset: -6px; border: 1px solid var(--red); border-radius: 50%; opacity: 0; transform: scale(.82); transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); pointer-events: none; }
-.trail-tab:hover .trail-dot { border-color: var(--red-line); transform: scale(calc(1 + .08 * var(--mi))); }
-/* Numeral escuro sobre o vermelho: contraste 4,8:1 (AA); branco daria 4,2:1 */
-.trail-tab[aria-selected="true"] .trail-dot { border-color: var(--red); background: var(--red); color: var(--bg-black); font-weight: 500; transform: none; }
-.trail-tab[aria-selected="true"] .trail-dot::after { opacity: .35; transform: none; }
-
-/* Área dinâmica: duas colunas */
-.trail-panel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(32px, 6vw, 72px); margin-top: clamp(44px, 6vw, 72px); }
-.trail-panel[data-swap="true"] .trail-visual,
-.trail-panel[data-swap="true"] .trail-info { animation: trail-swap var(--dur-base) var(--ease-out) both; }
-.trail-panel[data-swap="true"] .trail-info { animation-delay: 60ms; }
-@keyframes trail-swap { from { opacity: 0; transform: translate3d(0, var(--dist-m), 0); } }
-
-.trail-visual { width: 90%; position: relative; container-type: inline-size; aspect-ratio: 4 / 3; overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: 14px; background: radial-gradient(120% 90% at 12% 100%, rgb(var(--red-rgb) / .2), transparent 70%), var(--raised); }
-.trail-visual::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 100% 25%, calc(100% / 6) 100%; opacity: .6; }
-.trail-visual-pos { position: absolute; top: 22px; left: 24px; z-index: 2; color: var(--dim); font: 400 11px var(--mono); letter-spacing: .08em; }
-.trail-visual-num { position: absolute; right: 24px; bottom: -8px; font: 700 clamp(120px, 22vw, 260px) / .8 var(--display); font-size: clamp(120px, 44cqw, 280px); letter-spacing: -.06em; color: rgb(255 255 255 / .07); user-select: none; transition: opacity var(--dur-slow) var(--ease-out); }
-.trail-visual[data-shot="true"] .trail-visual-num { opacity: 0; }
-.trail-visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top left; filter: grayscale(.45) brightness(.55) contrast(1.05); opacity: 0; transition: opacity var(--dur-slow) var(--ease-out); }
-.trail-visual img[data-loaded="true"] { opacity: 1; }
-.trail-visual[data-shot="true"] .trail-visual-pos { opacity: 0; }
-/* Ilustrações (já em 4:3): inteiras e sem o escurecimento das capturas. */
-.trail-visual[data-art="true"] { background: #000; }
-.trail-visual[data-art="true"]::before { display: none; }
-.trail-visual[data-art="true"] img { object-fit: contain; object-position: center; filter: none; }
-.trail-visual-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 7 7 / .88), rgb(7 7 7 / .35) 28%, transparent 45%, rgb(7 7 7 / .85)); opacity: 0; pointer-events: none; }
-.trail-visual[data-shot="true"] .trail-visual-shade { opacity: 1; }
-.trail-visual-cap { position: absolute; left: 24px; bottom: 20px; z-index: 2; color: var(--muted); font: 400 12px var(--mono); opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
-.trail-visual-cap[data-visible="true"] { opacity: 1; }
-
-.trail-info { display: grid; justify-items: start; gap: 24px; min-width: 0; }
-.trail-eyebrow { margin: 0; color: var(--red-soft); font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.trail-eyebrow-dim { color: var(--dim); }
-.trail-title { margin: 0; font-family: var(--display); font-size: clamp(30px, 3.8vw, 48px); font-weight: 700; line-height: 1.08; letter-spacing: -.04em; text-wrap: balance; }
-.trail-text { max-width: 46ch; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.8; }
-.trail-rule { width: 48px; height: 1px; background: var(--line-strong); }
-.trail-focus { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 0; padding: 0; list-style: none; }
-.trail-focus li { padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--muted); font: 400 12px/1.3 var(--mono); }
-.trail-links { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 0; color: var(--dim); font: 400 11px var(--mono); }
-.trail-links a { padding-block: 8px; color: var(--text); font: 500 13px var(--sans); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; transition: color var(--dur-fast), text-decoration-color var(--dur-fast); }
-.trail-links a:hover, .trail-links a:focus-visible { color: var(--red-soft); text-decoration-color: var(--red); }
-
-/* Formação e conquistas (antes na ponte com a esfera) */
-.trail-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin: clamp(56px, 7vw, 88px) 0 0; padding-top: 28px; border-top: 1px solid var(--line); }
-.trail-facts dt { color: var(--dim); font: 400 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
-.trail-facts dd { max-width: 46ch; margin: 8px 0 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
-
-@media (max-width: 900px) {
-  .trail-panel { grid-template-columns: 1fr; align-items: start; }
-  .trail-visual { width: 100%; }
-  .trail-scroller { mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 16px), transparent); }
+@media (max-width: 1100px) { .changelog { grid-template-columns: minmax(0, 270px) minmax(0, 1fr); gap: 36px; } }
+@media (max-width: 860px) {
+  .changelog { --gutter: 28px; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .changelog-aside { position: static; }
+  .changelog ol { gap: 12px; }
+  .release-card { padding: 16px; }
 }
-@media (max-width: 600px) {
-  .trail-facts { grid-template-columns: 1fr; gap: 24px; }
-  .trail-visual-pos { top: 16px; left: 18px; }
-  .trail-visual-cap { left: 18px; bottom: 16px; }
+@media (max-height: 560px) { .changelog-aside { position: static; } }
+@media (prefers-reduced-motion: reduce) {
+  .release.reveal { opacity: 1; transform: none; transition: none; }
+  .release-line i { transform: none; transition: none; }
+  .release-projects a { transition: none; }
 }
-/* Movimento reduzido: troca instantânea; a linha só salta */
-html[data-effects="reduced"] .trail-line-fill,
-html[data-effects="reduced"] .trail-dot,
-html[data-effects="reduced"] .trail-dot::after,
-html[data-effects="reduced"] .trail-panel .trail-visual,
-html[data-effects="reduced"] .trail-panel .trail-info { transition: none; animation: none; }
 .robotics-note { display: grid; grid-template-columns: 50px .7fr 1.3fr auto; align-items: center; gap: 25px; margin-top: 80px; padding: 25px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .robotics-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 9px; background: rgb(var(--red-rgb) / .1); color: var(--red-soft); }
 .robotics-note span { color: var(--dim); font: 11px var(--mono); text-transform: uppercase; }

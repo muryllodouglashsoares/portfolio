@@ -88,10 +88,11 @@ export function usePageExperience(sectionIds: string[]): PageExperience {
         doc.dataset.scrolled = String(isScrolled)
       }
 
-      if (timelineNear && timelineSection) {
-        const rect = timelineSection.getBoundingClientRect()
-        const start = window.innerHeight * 0.75
-        const distance = Math.max(rect.height + window.innerHeight * 0.25, 1)
+      if (timelineNear && timelineEl) {
+        // Mede a própria linha do tempo (não a seção inteira).
+        const rect = timelineEl.getBoundingClientRect()
+        const start = window.innerHeight * 0.65
+        const distance = Math.max(rect.height, 1)
         setTimeline(Math.min(1, Math.max(0, (start - rect.top) / distance)))
       }
 
