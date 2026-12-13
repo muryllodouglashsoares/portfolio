@@ -11,16 +11,19 @@ const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)"
 const EASE_IN = "cubic-bezier(0.7, 0, 0.84, 0)"
 
 /**
- * Apresentação ampliada de um projeto ("Mais informações"): reaproveita os
- * campos já existentes em `projectsData` (problema, funcionalidades, estado
- * atual, tecnologias, links) e mostra a MESMA captura do card.
+ * Apresentação ampliada de um projeto ("Mais informações"), aberta pelo clique
+ * no card da galeria. Hierarquia curta: identificação (número, categoria, nome
+ * e captura), resumo, problema, tecnologias, funcionalidades e as ações
+ * (Demonstração e GitHub). Os campos vêm de `projectsData` e mostram a MESMA
+ * captura do card.
  *
  * Continuidade: a captura sai do retângulo do card (`origin`, medido no
  * clique) e se acomoda no painel (FLIP: escala uniforme + translação, só
  * `transform`). Fechar pelo botão ou pelo fundo faz o caminho inverso; Escape
  * fecha na hora, sem esperar animação. O foco volta ao botão de origem e, como
  * a rolagem do fundo só fica travada enquanto o diálogo existe, o visitante
- * retorna ao mesmo ponto da galeria.
+ * retorna ao mesmo ponto da galeria (a medição do palco fica congelada
+ * enquanto o diálogo está aberto).
  */
 export function ProjectDetailsDialog({
   project,
@@ -156,16 +159,17 @@ export function ProjectDetailsDialog({
               </figure>
             )}
             <div className="pd-intro">
-              <p className="pd-lead">{project.detail}</p>
+              <p className="pd-lead">{project.summary}</p>
               <p className="pd-status">
                 <span aria-hidden="true" />
                 {project.status}
               </p>
+              {project.statusNote && <p className="pd-note">{project.statusNote}</p>}
               <div className="pd-links">
                 {project.demo && (
                   <ExternalLink
                     href={project.demo}
-                    className="button button-primary pg-btn"
+                    className="button button-primary pd-btn"
                   >
                     Demonstração <ArrowUpRight size={16} />
                   </ExternalLink>
@@ -173,7 +177,7 @@ export function ProjectDetailsDialog({
                 {project.repo && (
                   <ExternalLink
                     href={project.repo}
-                    className="button button-secondary pg-btn"
+                    className="button button-secondary pd-btn"
                   >
                     <GitBranch size={16} aria-hidden="true" />
                     GitHub
@@ -184,12 +188,10 @@ export function ProjectDetailsDialog({
           </div>
           <div className="pd-grid">
             <div>
-              <h4>Problema que resolve</h4>
-              <p>{project.problem}</p>
-              {project.statusNote && (
+              {project.problem && (
                 <>
-                  <h4>Estado atual</h4>
-                  <p>{project.statusNote}</p>
+                  <h4>{project.problemLabel ?? "Problema que resolve"}</h4>
+                  <p>{project.problem}</p>
                 </>
               )}
               <h4>Tecnologias</h4>
@@ -200,7 +202,7 @@ export function ProjectDetailsDialog({
               </ul>
             </div>
             <div>
-              <h4>Funcionalidades implementadas</h4>
+              <h4>Funcionalidades</h4>
               <ul className="pd-features">
                 {project.features.map((feature) => (
                   <li key={feature}>{feature}</li>

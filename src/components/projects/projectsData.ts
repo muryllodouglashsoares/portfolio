@@ -2,12 +2,18 @@
  * Dados dos projetos exibidos na seção "Projetos".
  *
  * Os campos de cartão (descrição, tecnologias, status, links) vieram do antigo
- * `projectEntries` do App.tsx e não mudaram. `problem`, `features` e
- * `statusNote` alimentam a visualização expandida e foram resumidos de
- * `src/data/projects.ts` (campos "problem" e "features", descritos lá como
+ * `projectEntries` do App.tsx e não mudaram. `summary`, `problem`, `features` e
+ * `statusNote` alimentam a interface "Mais informações" e são versões enxutas
+ * dos textos de `src/data/projects.ts` (campos "problem" e "features",
  * confirmados no README/código de cada repositório). Nada aqui é plano futuro:
  * o que ainda não existe aparece em `statusNote`.
+ *
+ * A galeria (`galleryProjects`) segue a ordem do portfólio: os projetos
+ * principais e, depois, os complementares até OdontoPrime. Os complementares
+ * seguem em `complementaryProjects` (dados preservados) e entram na galeria
+ * com o mesmo formato dos principais.
  */
+import { projects as documentedProjects, statusLabel } from "../../data/projects"
 
 export const github = "https://github.com/muryllodouglashsoares"
 
@@ -34,8 +40,12 @@ export type FeaturedProject = {
   index: string
   title: string
   eyebrow: string
+  /** Descrição de uma linha (usada na linha do tempo). */
   description: string
-  detail: string
+  /** Frase curta do card da galeria. */
+  blurb: string
+  /** Resumo da interface "Mais informações": o que é, para quê e o diferencial. */
+  summary: string
   tech: string[]
   status: string
   image?: string
@@ -46,7 +56,10 @@ export type FeaturedProject = {
   chromeLabel?: string
   accent: "red" | "white"
   categories: CategoryId[]
-  problem: string
+  /** Problema (ou objetivo, quando não há um problema documentado). */
+  problem?: string
+  /** Rótulo da seção `problem`. Padrão: "Problema que resolve". */
+  problemLabel?: string
   features: string[]
   statusNote?: string
 }
@@ -59,8 +72,9 @@ export const featuredProjects: FeaturedProject[] = [
     eyebrow: "Produto em destaque · Web",
     description:
       "Sistema de gestão de contratos jurídicos que centraliza clientes, documentos, pagamentos e auditoria, com isolamento entre escritórios.",
-    detail:
-      "Um projeto de ponta a ponta: interface, API própria, banco relacional, autorização por papéis, testes e pipeline de entrega.",
+    blurb: "Gestão de contratos jurídicos com clientes, documentos, pagamentos e auditoria.",
+    summary:
+      "Sistema de gestão de contratos para pequenos escritórios de advocacia. Centraliza clientes, documentos, pagamentos e auditoria, com dados isolados entre escritórios. Projeto de ponta a ponta: interface, API própria, banco relacional e testes.",
     tech: ["React", "TypeScript", "Fastify", "Prisma", "PostgreSQL"],
     status: "Concluído",
     image:
@@ -70,14 +84,14 @@ export const featuredProjects: FeaturedProject[] = [
     accent: "red",
     categories: ["web"],
     problem:
-      "Pequenos escritórios de advocacia acompanham contratos, cobranças e documentos espalhados entre e-mail, WhatsApp, planilhas e pastas físicas, sem rastreabilidade.",
+      "Contratos, cobranças e documentos espalhados entre e-mail, WhatsApp, planilhas e pastas físicas, sem rastreabilidade.",
     features: [
       "Login com JWT e permissões por papel (ADMIN, LAWYER, ASSISTANT) verificadas no backend",
       "Isolamento de dados entre escritórios em toda leitura e escrita",
-      "Modelos de contrato com variáveis, criação em etapas e versionamento do conteúdo",
-      "Aceite eletrônico por link público de uso único (assinatura eletrônica simples, não ICP-Brasil)",
+      "Modelos de contrato com variáveis e versionamento do conteúdo",
+      "Aceite eletrônico por link público de uso único (assinatura simples, não ICP-Brasil)",
       "Documentos, parcelas de pagamento, notificações e Web Push",
-      "Dashboard, busca global, filtros avançados e histórico de auditoria",
+      "Dashboard, busca global e histórico de auditoria",
     ],
   },
   {
@@ -87,8 +101,9 @@ export const featuredProjects: FeaturedProject[] = [
     eyebrow: "Plataforma acadêmica · Web",
     description:
       "Plataforma de gestão acadêmica com experiências separadas para administradores, professores, estudantes e responsáveis.",
-    detail:
-      "Autenticação, dados acadêmicos, regras de acesso testadas e uma experiência mobile dedicada.",
+    blurb: "Gestão acadêmica com perfis separados para administração, professores, estudantes e responsáveis.",
+    summary:
+      "Plataforma acadêmica para centralização de informações escolares, acompanhamento do desempenho dos alunos e integração entre professores, estudantes e responsáveis.",
     tech: ["React", "TypeScript", "Firebase Auth", "Firestore", "Vitest"],
     status: "Concluído",
     image:
@@ -98,14 +113,13 @@ export const featuredProjects: FeaturedProject[] = [
     accent: "white",
     categories: ["web", "academico"],
     problem:
-      "Informações acadêmicas ficam espalhadas entre planilhas e sistemas separados, sem um lugar único onde estudante, professor e administração enxerguem os mesmos dados.",
+      "Informações acadêmicas distribuídas entre diferentes sistemas, dificultando o acompanhamento escolar.",
     features: [
-      "Quatro perfis (administrador, professor, estudante e responsável), cada um com telas e permissões próprias",
-      "Firebase Auth: login, primeiro acesso e recuperação de senha",
-      "Notas, médias, boletim e frequência por sessão, com exportação em PDF e Excel",
-      "Justificativas de falta com documento anexo e mensagens entre professores e estudantes",
-      "Interface mobile dedicada, PWA instalável e painel de acessibilidade",
-      "Regras de segurança do Firestore com suíte de testes própria (Vitest + Firebase Emulator)",
+      "Quatro perfis com permissões específicas",
+      "Gestão de notas, médias e frequência, com exportação em PDF e Excel",
+      "Justificativas de faltas e comunicação",
+      "Interface mobile e PWA",
+      "Regras de segurança do Firestore com testes automatizados (Vitest + Firebase Emulator)",
     ],
   },
   {
@@ -115,26 +129,25 @@ export const featuredProjects: FeaturedProject[] = [
     eyebrow: "Monitoramento · Web em tempo real",
     description:
       "Central de monitoramento dos laboratórios de informática do IFPB Itaporanga, com o estado de cada computador, as ocorrências abertas e atualização em tempo real.",
-    detail:
-      "Desenvolvido para a minha escola: monorepo com interface em React, API em Fastify, banco PostgreSQL e comunicação em tempo real, com painéis para administrador e professor.",
+    blurb: "Monitoramento em tempo real dos laboratórios de informática do IFPB Itaporanga.",
+    summary:
+      "Central de monitoramento dos laboratórios de informática do IFPB Itaporanga, com o estado de cada computador e as ocorrências abertas atualizados em tempo real. Monorepo com interface React, API Fastify e PostgreSQL, feito para a minha escola.",
     tech: ["React", "TypeScript", "Fastify", "Prisma", "PostgreSQL", "Socket.IO"],
     status: "Em desenvolvimento",
     accent: "white",
     chromeLabel: "acesso restrito · IFPB Itaporanga",
     categories: ["web", "academico"],
     problem:
-      "Em laboratórios de informática, acompanhar o estado de cada computador e as ocorrências ainda abertas exige um ponto central de consulta, e não só avisos soltos.",
+      "Acompanhar o estado de cada computador e as ocorrências abertas exige um ponto central de consulta, e não só avisos soltos.",
     features: [
-      "Painel de monitoramento com laboratórios, computadores e estado de cada máquina (funcionando, em análise, com problema ou inativa)",
-      "Núcleo visual central que resume, em tempo real, quantos computadores estão com problema",
-      "Ocorrências em aberto e histórico, com situação (pendente, em análise) e data de atualização",
-      "Aba de estatísticas dos laboratórios e das ocorrências",
-      "Atualização em tempo real por Socket.IO, com indicador de conexão com o servidor",
+      "Painel com laboratórios e estado de cada máquina (funcionando, em análise, com problema ou inativa)",
+      "Atualização em tempo real por Socket.IO, com indicador de conexão",
+      "Ocorrências em aberto e histórico, classificadas por tipo, severidade e origem",
+      "Estatísticas dos laboratórios e das ocorrências",
+      "QR Code por computador",
       "Painéis separados para administrador e professor",
-      "Ocorrências classificadas por tipo, severidade e origem, e QR Code por computador",
     ],
-    statusNote:
-      "Em desenvolvimento ativo: novos recursos ainda serão adicionados. Sistema de uso restrito, sem demonstração pública.",
+    statusNote: "Em desenvolvimento ativo. Uso restrito, sem demonstração pública.",
   },
   {
     slug: "evidence-finder",
@@ -143,8 +156,9 @@ export const featuredProjects: FeaturedProject[] = [
     eyebrow: "Desktop · Privacidade local",
     description:
       "Aplicação desktop para organizar e pesquisar PDFs, imagens, textos e conversas, com referência à fonte e exportação de evidências.",
-    detail:
-      "Processamento local, OCR e busca exata, semântica ou híbrida sobre projetos independentes.",
+    blurb: "App desktop para pesquisar PDFs, imagens e conversas localmente, com a fonte de cada trecho.",
+    summary:
+      "Aplicação desktop para organizar e pesquisar PDFs, imagens, textos e conversas, com referência à fonte e exportação de evidências. Tudo é processado localmente, com OCR e busca exata, semântica ou híbrida.",
     tech: ["Tauri 2", "Rust", "React", "SQLite FTS5", "Tesseract"],
     status: "Concluído",
     image:
@@ -153,16 +167,15 @@ export const featuredProjects: FeaturedProject[] = [
     accent: "white",
     categories: ["desktop"],
     problem:
-      "Encontrar uma informação específica em muitas capturas de tela, PDFs e conversas exige abrir arquivo por arquivo, e é difícil provar de onde veio cada trecho.",
+      "Achar uma informação em muitas capturas, PDFs e conversas exige abrir arquivo por arquivo, e é difícil provar de onde veio cada trecho.",
     features: [
       "Projetos independentes, cada um com pasta, banco SQLite e índice próprios",
       "Importação de PNG, JPEG, TXT e PDF, com detecção de duplicatas por SHA-256",
-      "Extração de texto e OCR local via Tesseract (instalado à parte)",
-      "Pesquisa exata (SQLite FTS5), por significado (embeddings locais, com modelo instalado pelo usuário) e híbrida",
-      "Exportação dos resultados em relatório PDF e manifest.json, com a fonte verificada por SHA-256",
+      "OCR local via Tesseract (instalado à parte)",
+      "Busca exata (SQLite FTS5), por significado (embeddings locais) e híbrida",
+      "Exportação em relatório PDF e manifest.json, com a fonte verificada por SHA-256",
     ],
-    statusNote:
-      "Versão 0.1.0, testada em Linux. Sem validação completa no Windows e sem instalador publicado.",
+    statusNote: "Versão 0.1.0, testada em Linux. Sem validação completa no Windows e sem instalador.",
   },
   {
     slug: "gitflow-desktop",
@@ -171,26 +184,25 @@ export const featuredProjects: FeaturedProject[] = [
     eyebrow: "Desktop · Developer tool",
     description:
       "Interface desktop para operar repositórios Git locais com branches, revisão de diff, commits seletivos e sincronização segura.",
-    detail:
-      "O núcleo em Rust executa o Git sem shell e confirma os resultados reais antes de reportar sucesso.",
+    blurb: "Interface desktop para operar repositórios Git com revisão de diff e sincronização segura.",
+    summary:
+      "Interface desktop para operar repositórios Git locais: branches, revisão de diff, commits seletivos e sincronização segura. O núcleo em Rust executa o Git sem shell e confirma o resultado real antes de reportar sucesso.",
     tech: ["Tauri", "Rust", "React", "TypeScript", "Git CLI"],
     status: "Concluído",
     repo: `${github}/gitflow`,
     accent: "white",
     categories: ["desktop"],
     problem:
-      "Operações do Git pelo terminal exigem comandos precisos, e um descuido pode incluir arquivos indesejados em um commit ou enviar alterações para o destino errado.",
+      "No terminal, um descuido pode incluir arquivos indesejados em um commit ou enviar alterações para o destino errado.",
     features: [
-      "Leitura do repositório: branch, estado, arquivos alterados e diffs, com preparados e não preparados separados",
-      "Listagem, criação e troca de branches, com a troca bloqueada quando há alterações rastreadas",
+      "Estado do repositório, arquivos alterados e diffs, com preparados e não preparados separados",
+      "Branches: listar, criar e trocar, com troca bloqueada quando há alterações rastreadas",
       "Commit seletivo: só os arquivos marcados entram, com revisão do diff exato",
-      "Diagnóstico de sincronização e fetch, pull e push com confirmação do destino",
-      "Push sem --force; main e master exigem segunda confirmação, validada também no backend",
-      "Importação de atualização por .zip com prévia, em branch dedicada",
-      "Merge entre branches com prévia, detecção de conflitos e confirmação",
+      "Fetch, pull e push com confirmação do destino; push sem --force",
+      "main e master exigem segunda confirmação, validada também no backend",
+      "Merge com prévia e detecção de conflitos; importação de atualização por .zip em branch dedicada",
     ],
-    statusNote:
-      "Sem instalador: o app é executado em modo de desenvolvimento.",
+    statusNote: "Sem instalador: o app é executado em modo de desenvolvimento.",
   },
   {
     slug: "remote-phone",
@@ -198,7 +210,9 @@ export const featuredProjects: FeaturedProject[] = [
     title: "Remote-Phone",
     eyebrow: "Automação · Windows e celular",
     description: "Transforma um celular Android antigo em painel de controle de um notebook Windows pela rede Wi-Fi local.",
-    detail: "Agente em Python no notebook e painel web no celular, sem aplicativo móvel nem nuvem.",
+    blurb: "Um celular Android antigo vira painel de controle de um notebook Windows pela rede local.",
+    summary:
+      "Transforma um celular Android antigo em painel de controle de um notebook Windows pela rede Wi-Fi local. Agente em Python no notebook e painel web no celular, sem aplicativo móvel nem nuvem.",
     tech: ["Python", "FastAPI", "JavaScript", "pytest"],
     status: "Concluído",
     image: "https://raw.githubusercontent.com/muryllodouglashsoares/Remote-Phone/main/docs/media/controle-paisagem.png",
@@ -206,7 +220,13 @@ export const featuredProjects: FeaturedProject[] = [
     accent: "white",
     categories: ["desktop", "web"],
     problem: "Ajustar volume, trocar de música ou abrir os programas de uma aula exige largar o que se está fazendo no teclado.",
-    features: ["Volume, brilho (quando o hardware permite) e controle da mídia em reprodução", "Abertura de aplicativos instalados, atalhos fixos e controle de slides", "Pareamento por QR Code, nome local via mDNS e reconexão automática", "Desligar e reiniciar com confirmação validada no servidor", "Ícone na bandeja do Windows e Pomodoro no celular"],
+    features: [
+      "Volume, brilho (quando o hardware permite) e controle da mídia em reprodução",
+      "Abertura de aplicativos, atalhos fixos e controle de slides",
+      "Pareamento por QR Code, nome local via mDNS e reconexão automática",
+      "Desligar e reiniciar com confirmação validada no servidor",
+      "Ícone na bandeja do Windows e Pomodoro no celular",
+    ],
     statusNote: "Testes automatizados com pytest e node --test. Integrações com Windows, Android, roteador e instalador não têm validação em ambiente real; as capturas usam serviços simulados.",
   },
   {
@@ -215,7 +235,9 @@ export const featuredProjects: FeaturedProject[] = [
     title: "Bus Booking",
     eyebrow: "Reservas · Web",
     description: "Rota Certa: plataforma de reserva de assentos em ônibus, com mapa de assentos e painel administrativo.",
-    detail: "Reservas atômicas com transações do Firestore e regras de segurança, sem Cloud Functions.",
+    blurb: "Reserva de assentos em ônibus com mapa, painel administrativo e reservas atômicas.",
+    summary:
+      "Rota Certa: plataforma de reserva de assentos em ônibus, com mapa de assentos e painel administrativo. As reservas são atômicas, com transações do Firestore e regras de segurança, sem Cloud Functions.",
     tech: ["React", "TypeScript", "Firebase", "Three.js", "Vitest"],
     status: "Concluído",
     repo: `${github}/Bus-Booking`,
@@ -223,8 +245,14 @@ export const featuredProjects: FeaturedProject[] = [
     accent: "white",
     categories: ["web"],
     problem: "Reservas simultâneas não podem vender o mesmo assento duas vezes.",
-    features: ["Escolha de assentos no mapa e reserva sem conta de passageiro, limitada a 6 por reserva", "Atomicidade por transações do Firestore, validada pelas regras de segurança", "Painel administrativo para ônibus, motoristas, viagens e reservas", "Página inicial com cena 3D em Three.js", "Testes de reservas, concorrência e acesso não autorizado no Firebase Emulator"],
-    statusNote: "Sem App Check obrigatório nem limitação de taxa: proteção contra abuso é limitada.",
+    features: [
+      "Escolha de assentos no mapa, sem conta de passageiro (até 6 por reserva)",
+      "Atomicidade por transações do Firestore, validada pelas regras de segurança",
+      "Painel administrativo para ônibus, motoristas, viagens e reservas",
+      "Página inicial com cena 3D em Three.js",
+      "Testes de reservas, concorrência e acesso não autorizado no Firebase Emulator",
+    ],
+    statusNote: "Sem App Check obrigatório nem limitação de taxa: proteção contra abuso limitada.",
   },
 ]
 
@@ -287,6 +315,135 @@ export const complementaryProjects: ComplementaryProject[] = [
     categories: ["desktop"],
   },
 ]
+
+/**
+ * Projetos complementares que entram na galeria, em sequência aos principais
+ * e até OdontoPrime. Nome, categorias e repositório vêm de
+ * `complementaryProjects`; imagem, demonstração, tecnologias e status vêm de
+ * `src/data/projects.ts`, a fonte documentada de cada projeto.
+ */
+const complementaryByName = (name: string) => {
+  const found = complementaryProjects.find((project) => project.name === name)
+  if (!found) throw new Error(`Projeto complementar não encontrado: ${name}`)
+  return found
+}
+const documentedById = (id: string) => {
+  const found = documentedProjects.find((project) => project.id === id)
+  if (!found) throw new Error(`Projeto documentado não encontrado: ${id}`)
+  return found
+}
+
+type GalleryExtras = Pick<FeaturedProject, "blurb" | "summary" | "features"> &
+  Partial<Pick<FeaturedProject, "problem" | "problemLabel" | "statusNote" | "chromeLabel">>
+
+function complementaryEntry(
+  name: string,
+  documentedId: string,
+  slug: string,
+  index: string,
+  extras: GalleryExtras,
+): FeaturedProject {
+  const base = complementaryByName(name)
+  const documented = documentedById(documentedId)
+  return {
+    slug,
+    index,
+    title: base.name,
+    eyebrow: base.kind,
+    description: documented.description,
+    tech: documented.technologies,
+    status: statusLabel[documented.status],
+    image: documented.image,
+    repo: base.href,
+    demo: documented.demoUrl,
+    accent: "white",
+    categories: base.categories,
+    ...extras,
+  }
+}
+
+const complementaryGallery: FeaturedProject[] = [
+  complementaryEntry("IFConnect", "ifconnect", "ifconnect", "08", {
+    blurb: "Rede social acadêmica com feed, chat em tempo real e moderação.",
+    summary:
+      "Rede social acadêmica que centraliza a comunicação de uma instituição de ensino, com feed, chat em tempo real e painel de moderação. Tem níveis de acesso para alunos, professores e administradores e foi feita em JavaScript puro, sem framework.",
+    problem:
+      "Comunicação acadêmica fragmentada entre grupos de mensagem, murais e avisos soltos, sem um espaço institucional próprio.",
+    features: [
+      "Cadastro e login por e-mail/senha ou Google, com verificação de e-mail e recuperação de senha",
+      "Feed com curtidas, upvotes, comentários e seguidores",
+      "Chat privado e em grupo em tempo real, com notificações e indicador de não lidas",
+      "Perfis com badges e conquistas",
+      "Cargos (aluno, professor, administrador) com permissões distintas e painel de moderação",
+    ],
+    statusNote: "Permissões tratadas no código do cliente, sem backend próprio.",
+    chromeLabel: "sem demonstração pública",
+  }),
+  complementaryEntry("Savora", "savora", "savora", "09", {
+    blurb: "Landing page e cardápio digital de um restaurante fictício, com reservas integradas.",
+    summary:
+      "Landing page e cardápio digital de um restaurante fictício, com animação autoral na hero e reservas integradas de ponta a ponta. Peça de portfólio com foco em animação e performance.",
+    problem:
+      "Mostrar o que separa uma landing page bonita de uma entrega real: animação autoral, performance e um formulário que termina em algum lugar.",
+    features: [
+      "Hero com montagem animada do prato (só transform e opacity), com alternativa estática para movimento reduzido",
+      "Cardápio digital por categoria, galeria, avaliações, FAQ e mapa do Google Maps",
+      "Reservas: React Hook Form → server function → Make → Google Sheets → relatório em PDF",
+    ],
+    statusNote: "Dados do restaurante fictícios.",
+  }),
+  complementaryEntry("FORJA", "forja", "forja", "10", {
+    blurb: "Landing page de um studio de treino fictício, com formulário validado e SEO técnico.",
+    summary:
+      "Landing page de um studio de treinamento fictício, com planos, depoimentos, FAQ e formulário de contato com captura de lead integrada.",
+    problemLabel: "Objetivo",
+    problem:
+      "Entregar uma landing page no padrão de agência: identidade forte, formulário validado ponta a ponta, SEO técnico e cuidado com performance e acessibilidade.",
+    features: [
+      "Formulário com validação no cliente (React Hook Form + Zod) e no servidor (createServerFn), com honeypot anti-bot",
+      "Integração real do formulário com Make → Google Sheets",
+      "SEO estruturado: JSON-LD, Open Graph, canonical, sitemap.xml e robots.txt",
+      "Manifest PWA com ícones, incluindo variante maskable",
+      "Imagens com srcSet/sizes e dimensões explícitas para evitar CLS",
+    ],
+    statusNote: "Studio fictício, com imagens de banco de imagens. Testes automatizados apenas no handler do formulário (node:test).",
+  }),
+  complementaryEntry("Mini Olimpíada", "mini-olimpiada-robotica", "mini-olimpiada", "11", {
+    blurb: "Robô seguidor de linha em LEGO Spike Prime, programado em blocos e em Python.",
+    summary:
+      "Robô seguidor de linha em LEGO Spike Prime, montado e programado para a Mini Olimpíada de Robótica do IFPB. Duas abordagens de leitura de linha foram desenvolvidas e comparadas.",
+    problem:
+      "Fazer um robô percorrer sozinho um trajeto marcado por uma linha, dentro das regras da competição.",
+    features: [
+      "Versão com 2 sensores de cor, programada em blocos",
+      "Versão com 1 sensor de cor, programada em Python",
+      "Documentação das regras da competição",
+      "Registro fotográfico e em vídeo: iniciação, testes e conclusão da prova",
+    ],
+    chromeLabel: "registro da competição · IFPB",
+  }),
+  complementaryEntry("OdontoPrime", "odontoprime", "odontoprime", "12", {
+    blurb: "Landing page de uma clínica odontológica fictícia, com SSR e SEO técnico.",
+    summary:
+      "Landing page de uma clínica odontológica fictícia, construída a partir de um design de referência e servida por SSR, com serviços, equipe, depoimentos e FAQ.",
+    problemLabel: "Objetivo",
+    problem: "Exercitar SSR, SEO técnico e a integração de um formulário com automação real.",
+    features: [
+      "Landing page completa renderizada via SSR",
+      "Formulário integrado a webhook real (Make → Google Sheets), com modo demonstração automático",
+      "Dados estruturados JSON-LD para Dentist e FAQPage",
+      "sitemap.xml, robots.txt e manifest.json (PWA) com ícones",
+    ],
+    statusNote: "Clínica e dados fictícios.",
+  }),
+]
+
+/**
+ * Galeria horizontal: ordem do portfólio, do primeiro projeto principal até
+ * OdontoPrime (o último). Projetos listados depois de OdontoPrime em
+ * `complementaryProjects` não fazem parte da galeria.
+ */
+export const galleryProjects: FeaturedProject[] = [...featuredProjects, ...complementaryGallery]
 
 /** Id da âncora de um projeto principal (ex.: `projeto-lexcontract`). */
 export const projectAnchor = (slug: string) => `projeto-${slug}`

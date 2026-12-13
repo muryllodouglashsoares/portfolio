@@ -124,3 +124,19 @@
 - Mobile: reduzir esferas decorativas e desativar parallax.
 - Conteúdo textual real no DOM (SEO); animações não podem esconder informação sem JS.
 - Sem dependências pagas. Se for necessária uma lib de animação, usar a que já existe no `package.json`; caso contrário CSS + IntersectionObserver.
+
+---
+
+## Substituição: vitrine de projetos (seções 10–13)
+
+A apresentação descrita nas seções 10–13 (banner violeta, carrossel de cards verticais, catálogo fixado e lista de complementares) foi **substituída por uma única experiência**: `ProjectsGallery` + `hooks/useProjectsStage.ts` + `motion/showcase.css`. Os componentes e estilos antigos foram removidos.
+
+Valores adotados (desktop ≥ 768 × 560, movimento permitido):
+
+- Container alto (`100svh + introdução + percurso + folga`) com palco `sticky` de 100svh.
+- **Introdução** = 1,2 × altura da janela de scroll. Canais em `u` (0…1): título `0,03→0,24`, faixa visível `0,14→0,24`, faixa cresce `0,20→0,60` (de ~320 px a 100% da viewport, `scaleY`), decoração `0,50→0,66` (recua a 50% ao acoplar), título acopla `0,58→0,84`, cards entram `0,70→1`. Tudo `smoothstep`, só `transform`/`opacity`.
+- **Percurso**: 1 px de scroll = 1 px de `translateX` na trilha. **Folga**: 0,22 × altura da janela.
+- Card: `clamp(300px, min(28vw, 54svh), 460px)` de largura, imagem 16:10; hover `scale(1,015)` + borda 14% → 55% + imagem mais clara (≤ 320 ms).
+- `prefers-reduced-motion`, celular ou janela baixa: os mesmos cards em faixa com rolagem horizontal nativa (`scroll-snap`), sem sticky e sem capturar a rolagem vertical.
+- "Fale comigo": opacidade + 22 px, 0,8 s, uma vez (`ContactSection`).
+- Foco dos cards da galeria: contorno branco de 2 px (o `--red-soft` não atinge 3:1 sobre a faixa violeta).

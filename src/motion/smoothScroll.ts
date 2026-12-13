@@ -8,11 +8,11 @@ import { REDUCED_QUERY, watchQuery } from "./prefs"
  * Integração com o que já existia:
  * - Lenis roda em modo janela: ele só interpola `window.scrollTo`. Cada passo
  *   gera um evento `scroll` nativo, então `scrollBus`, `useScrollReveal`,
- *   `useScrollGallery`, `usePageExperience` e a barra de leitura continuam
+ *   `useProjectsStage`, `usePageExperience` e a barra de leitura continuam
  *   lendo `window.scrollY` sem nenhuma mudança e sem um segundo laço de quadros.
  * - O laço de quadros é o `autoRaf` do próprio Lenis, que se suspende quando
  *   não há movimento a interpolar.
- * - Toda rolagem programática (âncoras, voltar ao topo, navegação da galeria)
+ * - Toda rolagem programática (âncoras, voltar ao topo, links para um projeto da galeria)
  *   passa por `scrollToY` / `scrollToElement`, para nunca haver duas rolagens
  *   disputando a mesma posição. Sem Lenis (movimento reduzido), o mesmo
  *   código cai no `scrollTo` nativo.

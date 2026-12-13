@@ -19,6 +19,20 @@ const lineRise: Variants = {
 }
 
 /**
+ * "Fale comigo": entrada discreta, uma vez, quando o bloco chega à viewport.
+ * Opacidade + 22px de subida; o texto vem logo depois do título. Em movimento
+ * reduzido o MotionConfig do App remove o deslocamento e deixa só a opacidade.
+ */
+const messageStage: Variants = {
+  hidden: {},
+  shown: { transition: { staggerChildren: 0.12 } },
+}
+const messageRise: Variants = {
+  hidden: { opacity: 0, y: 22 },
+  shown: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_OUT } },
+}
+
+/**
  * Encerramento — Seções 14 ("Interested...") e 15 ("Connect With Me") do
  * MOTION_SPEC.md com o conteúdo, botões e links reais do Muryllo.
  */
@@ -99,15 +113,21 @@ export function ContactSection({
           </div>
 
           <div className="connect-main">
-            <div className="connect-message">
-              <h3 className="connect-heading display-giant">
+            <m.div
+              className="connect-message"
+              variants={messageStage}
+              initial="hidden"
+              whileInView="shown"
+              viewport={{ once: true, amount: 0.5 }}
+            >
+              <m.h3 className="connect-heading display-giant" variants={messageRise}>
                 Fale comigo<span>.</span>
-              </h3>
-              <p>
+              </m.h3>
+              <m.p variants={messageRise}>
                 Estou aberto a oportunidades na área de tecnologia, especialmente estágio e
                 posições iniciais.
-              </p>
-            </div>
+              </m.p>
+            </m.div>
 
             <div className="connect-contact">
               <p className="connect-kicker">Vamos conversar?</p>

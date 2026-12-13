@@ -1,283 +1,235 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
-import { ChevronLeft, ChevronRight, Code2 } from "lucide-react"
-import { AnimatePresence } from "motion/react"
-import type { LightboxImage } from "../ProjectLightbox"
-import { useScrollGallery } from "../../hooks/useScrollGallery"
-import { REDUCED_QUERY } from "../../motion/prefs"
-import { scrollToElement } from "../../motion/smoothScroll"
-import { useTilt } from "../../motion/useTilt"
-import { ComplementaryProjects } from "./ComplementaryProjects"
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react"
+import { ArrowUpRight, Code2 } from "lucide-react"
+import { useProjectsStage } from "../../hooks/useProjectsStage"
+import { watchQuery } from "../../motion/prefs"
 import { ProjectDetailsDialog } from "./ProjectDetailsDialog"
-import { ProjectIndex } from "./ProjectIndex"
-import {
-  AnimatedProvider,
-  ProjectPanel,
-  type Direction,
-  type ResolvedProject,
-} from "./ProjectPresentation"
-import { categoryLabels, featuredProjects, projectAnchor } from "./projectsData"
+import { categoryLabels, galleryProjects, projectAnchor, type FeaturedProject } from "./projectsData"
 import { shotsFor } from "./projectShots"
 
-const resolved: ResolvedProject[] = featuredProjects.map((project) => {
-  const images = shotsFor(project.slug, project.image)
-  return { ...project, images, cover: images[0] }
-})
-const anchors = resolved.map((p) => projectAnchor(p.slug))
+type ResolvedProject = FeaturedProject & { cover?: string }
+
+const resolved: ResolvedProject[] = galleryProjects.map((project) => ({
+  ...project,
+  cover: shotsFor(project.slug, project.image)[0],
+}))
+const anchors = resolved.map((project) => projectAnchor(project.slug))
+const pad = (n: number) => String(n).padStart(2, "0")
+const TITLE = "Meus Projetos"
 
 /**
- * Catálogo fixado só quando há espaço e o visitante aceita movimento. Caso
- * contrário (celular, janela muito baixa, prefers-reduced-motion) os projetos
- * ficam em sequência vertical, sem sticky, sem rolagem horizontal e sem capturar
- * a rolagem: todos continuam acessíveis, um abaixo do outro.
+ * Palco fixado só quando há espaço e o visitante aceita movimento. Caso
+ * contrário (celular, janela muito baixa, prefers-reduced-motion) a mesma
+ * lista de cards vira uma faixa com rolagem horizontal nativa (toque,
+ * trackpad, barra de rolagem e teclado), sem sticky e sem capturar a rolagem
+ * vertical. É a mesma lista de projetos, na mesma ordem.
  */
-const SCROLL_MODE_QUERY =
-  "(min-width: 768px) and (min-height: 600px) and (prefers-reduced-motion: no-preference)"
+const PINNED_QUERY =
+  "(min-width: 768px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)"
 
 function useGalleryMode() {
-  const [mode, setMode] = useState<"scroll" | "stacked">(() =>
-    window.matchMedia(SCROLL_MODE_QUERY).matches ? "scroll" : "stacked",
+  const [mode, setMode] = useState<"pinned" | "swipe">(() =>
+    window.matchMedia(PINNED_QUERY).matches ? "pinned" : "swipe",
   )
-  useEffect(() => {
-    const query = window.matchMedia(SCROLL_MODE_QUERY)
-    const onChange = () => setMode(query.matches ? "scroll" : "stacked")
-    onChange()
-    query.addEventListener("change", onChange)
-    return () => query.removeEventListener("change", onChange)
-  }, [])
+  useEffect(() => watchQuery(PINNED_QUERY, (matches) => setMode(matches ? "pinned" : "swipe")), [])
   return mode
 }
 
-/**
- * Vitrine interativa dos projetos principais.
- *
- *   catálogo (≥ 768px, movimento permitido)  índice + apresentação do projeto
- *       selecionado. A seleção é guiada pela rolagem (palco fixado, ver
- *       useScrollGallery) e também pelo índice, que leva a rolagem ao projeto.
- *   sequência (celular, janela baixa, movimento reduzido)  um projeto abaixo do
- *       outro, com a revelação da captura por máscara ao entrar na tela.
- *
- * É a mesma galeria de antes, evoluída: o mesmo hook de rolagem, os mesmos
- * dados, o mesmo diálogo de detalhes e o mesmo modo para celular.
- */
-export function ProjectsGallery({
-  onOpenShots,
+function ProjectCard({
+  project,
+  index,
+  onOpen,
 }: {
-  onOpenShots: (title: string, images: LightboxImage[], index: number) => void
+  project: ResolvedProject
+  index: number
+  onOpen: (slug: string) => void
 }) {
+  const [failed, setFailed] = useState(false)
+  const hasImage = Boolean(project.cover) && !failed
+  const categories = project.categories
+    .slice(0, 2)
+    .map((id) => categoryLabels[id])
+    .join(" · ")
+
+  return (
+    <li
+      className="pj-item"
+      id={projectAnchor(project.slug)}
+      data-pj-index={index}
+      style={{ "--k": Math.min(index, 4) } as CSSProperties}
+    >
+      <button
+        type="button"
+        className="pj-card"
+        aria-haspopup="dialog"
+        data-cursor-label="Explorar"
+        onClick={() => onOpen(project.slug)}
+      >
+        <span className="pj-card-media">
+          {hasImage ? (
+            <img
+              src={project.cover}
+              alt=""
+              width={1600}
+              height={1000}
+              loading={index < 3 ? "eager" : "lazy"}
+              decoding="async"
+              onError={() => setFailed(true)}
+            />
+          ) : (
+            <span className="pj-card-fallback" aria-hidden="true">
+              <Code2 size={26} />
+              <span>{project.index}</span>
+            </span>
+          )}
+        </span>
+        <span className="pj-card-body">
+          <span className="pj-card-head">
+            <span className="pj-card-title">{project.title}</span>
+            <span className="pj-card-cat">{categories}</span>
+          </span>
+          <span className="pj-card-desc">{project.blurb}</span>
+          <span className="pj-card-open">
+            Mais informações
+            <ArrowUpRight size={14} aria-hidden="true" />
+            <span className="sr-only"> sobre {project.title}</span>
+          </span>
+        </span>
+      </button>
+    </li>
+  )
+}
+
+/**
+ * Seção "Projetos": a única apresentação dos projetos do portfólio.
+ *
+ *   1. tela preta (palco fixado, sem nada além do necessário);
+ *   2. a faixa roxa/rosa emerge e cresce até ocupar a viewport inteira, com o
+ *      título "Meus Projetos" como parte da transição;
+ *   3. o título acopla no canto e os cards entram pela direita: o scroll
+ *      vertical comum passa a andar na horizontal, do primeiro projeto até
+ *      OdontoPrime;
+ *   4. depois do último card o palco solta e a página segue normalmente.
+ *
+ * Clicar (ou Enter/Espaço) em um card abre o diálogo "Mais informações"
+ * (ProjectDetailsDialog), o mesmo mecanismo de antes. Mover o palco é
+ * trabalho do hook useProjectsStage; aqui só há estrutura e estado.
+ */
+export function ProjectsGallery() {
   const mode = useGalleryMode()
-  const outerRef = useRef<HTMLDivElement>(null)
+  const outerRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
-  const pgRef = useRef<HTMLDivElement>(null)
+  const trackRef = useRef<HTMLUListElement>(null)
+  const decoRef = useRef<HTMLDivElement>(null)
+  const meterFillRef = useRef<HTMLElement>(null)
+  const meterTextRef = useRef<HTMLSpanElement>(null)
   const [detailsSlug, setDetailsSlug] = useState<string | null>(null)
   const [origin, setOrigin] = useState<DOMRect | null>(null)
   const total = resolved.length
-  useTilt(pgRef)
-  const slugAnchors = useMemo(() => anchors, [])
 
-  const { active, goTo } = useScrollGallery({
-    enabled: mode === "scroll",
+  useProjectsStage({
+    enabled: mode === "pinned",
+    paused: detailsSlug !== null,
     count: total,
     outerRef,
     stageRef,
-    slugAnchors,
+    trackRef,
+    decoRef,
+    meterFillRef,
+    meterTextRef,
+    anchors,
   })
-
-  // Sentido da troca (para espelhar a coreografia ao voltar). Derivado durante
-  // a renderização: o estado só muda quando o projeto ativo muda.
-  const [view, setView] = useState<{ index: number; dir: Direction }>({
-    index: active,
-    dir: 1,
-  })
-  if (view.index !== active) {
-    setView({ index: active, dir: active > view.index ? 1 : -1 })
-  }
-
-  const closeDetails = useCallback(() => setDetailsSlug(null), [])
-  const detailsProject = resolved.find((p) => p.slug === detailsSlug)
 
   // Um único estado de projeto selecionado. A origem da animação é a captura
   // do próprio card, medida no momento do clique.
-  const openDetails = (slug: string) => {
-    const frame = document.querySelector(`#${projectAnchor(slug)} .pg-frame`)
-    setOrigin(frame ? frame.getBoundingClientRect() : null)
+  const openDetails = useCallback((slug: string) => {
+    const media = document.querySelector(`#${projectAnchor(slug)} .pj-card-media`)
+    setOrigin(media ? media.getBoundingClientRect() : null)
     setDetailsSlug(slug)
-  }
+  }, [])
+  const closeDetails = useCallback(() => setDetailsSlug(null), [])
+  const detailsProject = resolved.find((project) => project.slug === detailsSlug)
 
-  const trackRef = useRef<HTMLDivElement>(null)
-  const [focusedCard, setFocusedCard] = useState(0)
-
+  // Modo em faixa: uma entrada curta (preto → faixa) quando a seção chega à
+  // tela. Sem observer ou em movimento reduzido tudo já aparece composto.
   useEffect(() => {
-    setFocusedCard(active)
-  }, [active])
-
-  const selectFromCarousel = (index: number) => {
-    setFocusedCard(index)
-    if (mode === "scroll") {
-      goTo(index)
-    } else {
-      const target = document.getElementById(projectAnchor(resolved[index].slug))
-      if (target) scrollToElement(target)
-    }
-  }
-
-  const stepCarousel = (delta: number) => {
-    const next = (focusedCard + delta + total) % total
-    setFocusedCard(next)
-    const card = trackRef.current?.querySelectorAll<HTMLElement>(".pg-vcard")[next]
-    card?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" })
-  }
-
-  // Revelação por máscara no modo em sequência (celular; movimento reduzido não
-  // entra): uma vez por entrada na tela. Sem JS, sem IntersectionObserver ou em
-  // movimento reduzido, a captura já aparece inteira.
-  useEffect(() => {
-    if (mode !== "stacked" || !("IntersectionObserver" in window)) return
-    if (window.matchMedia(REDUCED_QUERY).matches) return
-    const masks = Array.from(
-      pgRef.current?.querySelectorAll<HTMLElement>(".pg-shot-mask") ?? [],
-    )
-    masks.forEach((mask) => (mask.dataset.reveal = "pending"))
-    // Observa o contêiner (a própria máscara está recortada e não "intersecta").
+    const outer = outerRef.current
+    if (mode !== "swipe" || !outer || !("IntersectionObserver" in window)) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    outer.dataset.reveal = "pending"
     const observer = new IntersectionObserver(
-      (entries) =>
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return
-          const mask = entry.target.querySelector<HTMLElement>(".pg-shot-mask")
-          if (mask) mask.dataset.reveal = "done"
-          observer.unobserve(entry.target)
-        }),
-      { threshold: 0.15 },
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        outer.dataset.reveal = "done"
+        observer.disconnect()
+      },
+      { threshold: 0.3 },
     )
-    masks.forEach((mask) => {
-      const shot = mask.closest(".pg-shot")
-      if (shot) observer.observe(shot)
-    })
+    observer.observe(outer)
     return () => {
       observer.disconnect()
-      masks.forEach((mask) => delete mask.dataset.reveal)
+      delete outer.dataset.reveal
     }
   }, [mode])
 
-  const panelProps = {
-    total,
-    onOpenShots,
-  }
-
   return (
-    <>
-      {/* Seção 11: Carrossel horizontal de cards verticais (grayscale → cor) */}
-      <div className="pg-carousel-band surface-dark" role="region" aria-label="Carrossel de projetos">
-        <div className="container pg-carousel-head">
-          <span className="pg-carousel-hint">Selecione um projeto para inspecionar os detalhes</span>
-          <div className="pg-carousel-controls">
-            <button
-              type="button"
-              className="pg-carousel-btn"
-              onClick={() => stepCarousel(-1)}
-              aria-label="Projeto anterior no carrossel"
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              className="pg-carousel-btn"
-              onClick={() => stepCarousel(1)}
-              aria-label="Próximo projeto no carrossel"
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
+    <section
+      id="projetos"
+      ref={outerRef}
+      className="pj projects-section surface-dark"
+      data-mode={mode}
+      aria-labelledby="projetos-titulo"
+    >
+      <div className="pj-stage" data-trail ref={stageRef}>
+        <div className="pj-band surface-violet" aria-hidden="true" />
+        <div className="pj-deco" aria-hidden="true">
+          <div className="pj-deco-drift" ref={decoRef}>
+            <span className="pj-ring pj-ring-a" />
+            <span className="pj-ring pj-ring-b" />
+            <span className="pj-orb pj-orb-a" />
+            <span className="pj-orb pj-orb-b" />
           </div>
         </div>
-        <div ref={trackRef} className="pg-carousel-track">
-          {resolved.map((project, index) => {
-            const isSelected = focusedCard === index
-            const primaryCat = categoryLabels[project.categories[0]]
-            return (
-              <button
-                key={project.slug}
-                type="button"
-                className="pg-vcard"
-                data-active={isSelected}
-                aria-pressed={isSelected}
-                onClick={() => selectFromCarousel(index)}
-                onFocus={() => setFocusedCard(index)}
+
+        <header className="pj-head">
+          <p className="section-label pj-aux">
+            <span />
+            02 / Projetos
+          </p>
+          <h2 id="projetos-titulo" className="pj-title display-giant" aria-label={TITLE}>
+            {TITLE.split("").map((char, i) => (
+              <span
+                key={i}
+                className="pj-char"
+                aria-hidden="true"
+                style={{ "--ci": i } as CSSProperties}
               >
-                <div className="pg-vcard-media">
-                  {project.cover ? (
-                    <img
-                      src={project.cover}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <div className="pg-vcard-fallback" aria-hidden="true">
-                      <Code2 size={28} />
-                      <span>{project.index}</span>
-                    </div>
-                  )}
-                </div>
-                <div className="pg-vcard-meta">
-                  <span className="pg-vcard-title">{project.title}</span>
-                  <span className="pg-vcard-tag">#{primaryCat}</span>
-                </div>
-              </button>
-            )
-          })}
+                {char === " " ? "\u00A0" : char}
+              </span>
+            ))}
+          </h2>
+          <p className="pj-sub pj-aux">
+            Soluções, não apenas telas — selecionadas pela profundidade técnica, pelo problema
+            resolvido e pelas decisões de engenharia.
+          </p>
+        </header>
+
+        <div className="pj-viewport">
+          <ul className="pj-track" ref={trackRef} role="list" aria-label="Projetos">
+            {resolved.map((project, index) => (
+              <ProjectCard key={project.slug} project={project} index={index} onOpen={openDetails} />
+            ))}
+          </ul>
+        </div>
+
+        <div className="pj-meter" aria-hidden="true">
+          <span className="pj-meter-track">
+            <i ref={meterFillRef} />
+          </span>
+          <span ref={meterTextRef}>
+            {pad(1)} / {pad(total)}
+          </span>
         </div>
       </div>
-
-      <div
-        className="pg"
-        ref={pgRef}
-        data-mode={mode}
-        style={{ "--n": total, "--m": total - 1 } as CSSProperties}
-      >
-        <div className="pg-outer" ref={outerRef}>
-          {mode === "scroll" ? (
-            <div
-              className="pg-stage"
-              data-trail
-              ref={stageRef}
-              role="region"
-              aria-label="Catálogo de projetos"
-            >
-              <div className="pg-catalog">
-                <ProjectIndex projects={resolved} active={active} onSelect={goTo} />
-                <div className="pg-present">
-                  <AnimatedProvider value={true}>
-                    <AnimatePresence initial={false} custom={view.dir}>
-                      <ProjectPanel
-                        key={resolved[active].slug}
-                        project={resolved[active]}
-                        position={active}
-                        onOpenDetails={() => openDetails(resolved[active].slug)}
-                        {...panelProps}
-                      />
-                    </AnimatePresence>
-                  </AnimatedProvider>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="pg-stage" data-trail ref={stageRef} role="region" aria-label="Projetos">
-              <div className="pg-track">
-                {resolved.map((project, position) => (
-                  <ProjectPanel
-                    key={project.slug}
-                    project={project}
-                    position={position}
-                    onOpenDetails={() => openDetails(project.slug)}
-                    {...panelProps}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <ComplementaryProjects />
 
       {detailsProject && (
         <ProjectDetailsDialog
@@ -287,6 +239,6 @@ export function ProjectsGallery({
           onClose={closeDetails}
         />
       )}
-    </>
+    </section>
   )
 }

@@ -17,16 +17,11 @@ import { CursorTrail } from "./components/CursorTrail"
 import { Hero } from "./components/Hero"
 import { Words, wordCount } from "./components/KineticText"
 import { OpenCursor } from "./components/OpenCursor"
-import {
-  ProjectLightbox,
-  type LightboxImage,
-} from "./components/ProjectLightbox"
 import { ProjectsGallery } from "./components/projects/ProjectsGallery"
 import {
   complementaryProjects,
   featuredProjects,
   github,
-  projectAnchor,
 } from "./components/projects/projectsData"
 import { projects as documentedProjects } from "./data/projects"
 import { SectionSeam } from "./components/SectionSeam"
@@ -111,11 +106,6 @@ function SectionHeading({
 
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [lightbox, setLightbox] = useState<{
-    title: string
-    images: LightboxImage[]
-    index: number
-  } | null>(null)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   const mobileNavRef = useRef<HTMLElement>(null)
   const [footerInView, setFooterInView] = useState(false)
@@ -447,42 +437,7 @@ export default function App() {
 
             <SectionSeam kind="word" word="construindo" />
 
-            <section id="projetos" className="section projects-section surface-dark">
-              <div className="projects-intro-banner surface-violet" data-depth>
-                <div className="projects-intro-deco" aria-hidden="true">
-                  <span className="projects-ring projects-ring-a" />
-                  <span className="projects-ring projects-ring-b" />
-                  <span className="projects-orb projects-orb-a" />
-                  <span className="projects-orb projects-orb-b" />
-                </div>
-                <div className="container projects-intro-inner reveal-item">
-                  <div className="section-label">
-                    <span />
-                    02 / Projetos
-                  </div>
-                  <h2 className="projects-giant-title display-giant">
-                    {"Meus Projetos".split("").map((ch, idx) => (
-                      <span
-                        key={idx}
-                        className="proj-char"
-                        style={{ "--ci": idx } as React.CSSProperties}
-                      >
-                        {ch === " " ? "\u00A0" : ch}
-                      </span>
-                    ))}
-                  </h2>
-                  <p className="projects-intro-sub">
-                    Soluções, não apenas telas — selecionadas pela profundidade técnica, pelo
-                    problema resolvido e pelas decisões de engenharia.
-                  </p>
-                </div>
-              </div>
-              <ProjectsGallery
-                onOpenShots={(title, images, index) =>
-                  setLightbox({ title, images, index })
-                }
-              />
-            </section>
+            <ProjectsGallery />
 
             <SectionSeam kind="layers" />
 
@@ -547,19 +502,6 @@ export default function App() {
             <ArrowUp />
           </button>
           <OpenCursor />
-          {lightbox && (
-            <ProjectLightbox
-              title={lightbox.title}
-              images={lightbox.images}
-              index={lightbox.index}
-              onIndexChange={(index) =>
-                setLightbox((current) =>
-                  current ? { ...current, index } : null,
-                )
-              }
-              onClose={() => setLightbox(null)}
-            />
-          )}
         </div>
       </MotionConfig>
     </LazyMotion>

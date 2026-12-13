@@ -10,8 +10,8 @@ import { subscribeScroll } from "../motion/scrollBus"
  *   Hero      nasce no indicador de rolagem (o mesmo traço, no centro da base)
  *   Sobre     desce, vira à esquerda numa dobra reta e passa a correr na
  *             margem como guia, com um nó em cada título de seção
- *   Projetos  termina na borda da galeria; lá o traço é a barra do HUD
- *             (pg-bar), que faz o mesmo papel de progresso
+ *   Projetos  termina na borda da seção (o palco fixado da galeria horizontal,
+ *             #projetos); lá a barra de progresso da galeria faz o mesmo papel
  *   Engenharia e Trajetória
  *             retoma depois da galeria, ligando os títulos e o primeiro marco
  *   Contato   termina no nó da identificação "05 / Contato"
@@ -80,7 +80,7 @@ export function Thread() {
 
       const hero = q("#inicio")
       const sobre = q("#sobre .section-label")
-      const gallery = q(".pg-outer")
+      const gallery = q("#projetos")
       const contact = q("#contato .section-label")
       const container = q("#sobre .container")
       if (!hero || !sobre || !gallery || !container || !contact) {
@@ -136,9 +136,7 @@ export function Thread() {
       type Spec = [string, HTMLElement | null, number, "tick" | "dot"]
       const specs: Spec[] = [
         ["sobre", q("#sobre .section-label"), slack, "tick"],
-        ["projetos", q("#projetos .section-label"), slack, "tick"],
         ["cap-before", null, slack, "dot"],
-        ["complementar", q("#projetos .complementary-heading .section-label"), 0, "tick"],
         ["engenharia", q("#engenharia .section-label"), 0, "tick"],
         ["trajetoria", q("#trajetoria .section-label"), 0, "tick"],
         ["marco", q("#trajetoria .timeline-marker > span"), 0, "tick"],
@@ -232,9 +230,7 @@ export function Thread() {
           <path data-seg="after" />
         </g>
         {node("sobre")}
-        {node("projetos")}
         {node("cap-before", false)}
-        {node("complementar")}
         {node("engenharia")}
         {node("trajetoria")}
         {node("marco")}

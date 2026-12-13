@@ -47,17 +47,11 @@
   opacity: calc(1 - var(--lk) * .3);
 }
 
-/* 3 · Projetos → Engenharia — camadas: o que fica para trás recua; a Engenharia sobe por cima */
+/* 3 · Projetos → Engenharia — camadas: a sombra da borda e o traço; a Engenharia sobe por cima do palco que solta */
 .seam-shade {
   position: absolute; left: 0; right: 0; bottom: 0; height: 160px;
   background: linear-gradient(to top, rgb(0 0 0 / .55), transparent);
   opacity: var(--b, 0);
-}
-.projects-section .complementary {
-  transform-origin: 50% 100%;
-  transform: translate3d(0, calc(var(--lk) * -16px * var(--seam-k) * var(--mi)), 0)
-    scale(calc(1 - var(--lk) * .03 * var(--seam-k) * var(--mi)));
-  opacity: calc(1 - var(--lk) * .5);
 }
 [data-seam="layers"] .seam-rule { transform: scaleX(var(--d, 1)); }
 .tech-marquee { opacity: var(--arrive, 1); }
